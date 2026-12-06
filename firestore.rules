@@ -1,0 +1,264 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 5
+        && request.auth.token.email.size() <= 128
+        && request.auth.token.email_verified == true;
+    }
+
+    function authEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Primary administrator bootstrapped by verified email (case-insensitive)
+    function isAdmin() {
+      return isVerifiedUser() && authEmail() == 'westesteban@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 128
+        && val == val.lower()
+        && val.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidOptionalPhotoUrl(val) {
+      return val is string
+        && val.size() <= 500
+        && (val == '' || val.matches('^https://.*'));
+    }
+
+    function isAuthorizedUser() {
+      return isAdmin() || (
+        isVerifiedUser()
+        && exists(/databases/$(database)/documents/allowed_emails/$(authEmail()))
+        && get(/databases/$(database)/documents/allowed_emails/$(authEmail())).data.active == true
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (called on BOTH create and update)
+    // -------------------------------------------------------------------------
+    function isValidAllowedEmail(data) {
+      return data.keys().hasAll(['email', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'name', 'notes', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && isValidEmail(data.email)
+        && data.active is bool
+        && isValidEmail(data.addedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('name' in data) || (data.name is string && data.name.size() <= 120))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300));
+    }
+
+    function isValidAccessRequest(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'photoURL', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'message', 'status', 'reviewedBy', 'reviewedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && isValidOptionalPhotoUrl(data.photoURL)
+        && data.message is string
+        && data.message.size() <= 500
+        && data.status is string
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('reviewedBy' in data) || isValidEmail(data.reviewedBy))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp);
+    }
+
+    function isValidUserSession(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'photoURL', 'loginCount', 'firstLoginAt', 'lastLoginAt', 'userAgent'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'loginCount', 'firstLoginAt', 'lastLoginAt', 'userAgent'])
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && isValidOptionalPhotoUrl(data.photoURL)
+        && data.loginCount is int
+        && data.loginCount >= 1
+        && data.firstLoginAt is timestamp
+        && data.lastLoginAt is timestamp
+        && data.userAgent is string
+        && data.userAgent.size() <= 200;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: allowed_emails/{emailId}
+    // -------------------------------------------------------------------------
+    match /allowed_emails/{emailId} {
+      // Single-doc lookup: admin OR verified user checking ONLY their own email
+      allow get: if isVerifiedUser()
+        && isValidEmail(emailId)
+        && (isAdmin() || emailId == authEmail());
+
+      // Full listing restricted strictly to admin (PII protection)
+      allow list: if isAdmin();
+
+      // Create: admin only, doc ID must match normalized lowercase email
+      allow create: if isAdmin()
+        && isValidEmail(emailId)
+        && isValidAllowedEmail(incoming())
+        && incoming().email == emailId
+        && incoming().addedBy == authEmail()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update: admin only (pause/reactivate or edit name/notes), email & createdAt immutable
+      // Primary admin email cannot be paused as defense-in-depth
+      allow update: if isAdmin()
+        && isValidEmail(emailId)
+        && isValidAllowedEmail(incoming())
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().addedBy == existing().addedBy
+        && incoming().updatedAt == request.time
+        && (emailId != 'westesteban@gmail.com' || incoming().active == true)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['active', 'name', 'notes', 'updatedAt']);
+
+      // Delete: admin only (prevent deleting primary admin doc)
+      allow delete: if isAdmin()
+        && isValidEmail(emailId)
+        && emailId != 'westesteban@gmail.com';
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: access_requests/{requestId}
+    // -------------------------------------------------------------------------
+    match /access_requests/{requestId} {
+      // Single-doc read: admin OR the requester viewing their own status
+      allow get: if isVerifiedUser()
+        && isValidId(requestId)
+        && (isAdmin() || requestId == request.auth.uid);
+
+      // Listing strictly restricted to admin (PII protection)
+      allow list: if isAdmin();
+
+      // Create: verified user submitting their own pending request (1 doc per uid)
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && requestId == request.auth.uid
+        && isValidAccessRequest(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == authEmail()
+        && incoming().status == 'pending'
+        && !('reviewedBy' in incoming())
+        && !('reviewedAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update: Action-based split (Admin review OR rejected user re-submitting)
+      allow update: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidAccessRequest(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Admin reviewing (approve / reject / reset to pending)
+          (
+            isAdmin()
+            && incoming().reviewedBy == authEmail()
+            && incoming().reviewedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'updatedAt'])
+          )
+          ||
+          // Action 2: Owner re-submitting ONLY if previously rejected (terminal state 'approved' locked)
+          (
+            requestId == request.auth.uid
+            && existing().status == 'rejected'
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'displayName', 'photoURL', 'status', 'updatedAt'])
+          )
+        );
+
+      // Delete: admin only
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: user_sessions/{sessionId}
+    // -------------------------------------------------------------------------
+    match /user_sessions/{sessionId} {
+      // Single-doc read: admin OR user reading their own session record
+      allow get: if isVerifiedUser()
+        && isValidId(sessionId)
+        && (isAdmin() || sessionId == request.auth.uid);
+
+      // Listing strictly restricted to admin (PII protection)
+      allow list: if isAdmin();
+
+      // Create: authorized verified user recording their first login
+      allow create: if isVerifiedUser()
+        && isValidId(sessionId)
+        && sessionId == request.auth.uid
+        && isValidUserSession(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == authEmail()
+        && incoming().loginCount == 1
+        && incoming().firstLoginAt == request.time
+        && incoming().lastLoginAt == request.time
+        && isAuthorizedUser();
+
+      // Update: authorized user incrementing loginCount by exactly +1, or admin maintenance
+      allow update: if isVerifiedUser()
+        && isValidId(sessionId)
+        && isValidUserSession(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().firstLoginAt == existing().firstLoginAt
+        && incoming().lastLoginAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'loginCount', 'lastLoginAt', 'userAgent'])
+          )
+          ||
+          (
+            sessionId == request.auth.uid
+            && incoming().loginCount == existing().loginCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'loginCount', 'lastLoginAt', 'userAgent'])
+            && isAuthorizedUser()
+          )
+        );
+
+      // Delete: admin only
+      allow delete: if isAdmin() && isValidId(sessionId);
+    }
+  }
+}

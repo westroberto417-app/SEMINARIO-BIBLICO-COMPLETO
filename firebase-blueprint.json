@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "AllowedEmail": {
+      "title": "AllowedEmail",
+      "description": "Correo electrónico autorizado (o pausado) para acceder a la aplicación privada.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico normalizado en minúsculas (coincide con el ID del documento).",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nombre o referencia opcional de la persona autorizada.",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "description": "Nota interna opcional del administrador.",
+          "maxLength": 300
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Indica si el acceso está activo (true) o pausado (false)."
+        },
+        "addedBy": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo del administrador que agregó o aprobó el acceso.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación asignada por el servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de última actualización asignada por el servidor."
+        }
+      },
+      "required": ["email", "active", "addedBy", "createdAt", "updatedAt"]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Solicitud de permiso enviada por un usuario autenticado con Google que aún no está autorizado.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID de Firebase Auth del solicitante (coincide con el ID del documento).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico verificado del solicitante en minúsculas.",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre visible del solicitante.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL de foto de perfil de Google (vacía si no tiene).",
+          "maxLength": 500
+        },
+        "message": {
+          "type": "string",
+          "description": "Mensaje opcional del solicitante (iglesia, ciudad, motivo).",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Estado actual de la solicitud.",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo del administrador que revisó la solicitud.",
+          "maxLength": 128
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora de revisión asignada por el servidor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora de creación asignada por el servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora de última modificación asignada por el servidor."
+        }
+      },
+      "required": ["uid", "email", "displayName", "photoURL", "message", "status", "createdAt", "updatedAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Registro de actividad e ingresos de cada usuario autorizado.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID de Firebase Auth del usuario (coincide con el ID del documento).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico verificado del usuario en minúsculas.",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre visible del usuario.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL de foto de perfil de Google.",
+          "maxLength": 500
+        },
+        "loginCount": {
+          "type": "integer",
+          "description": "Cantidad acumulada de ingresos a la aplicación."
+        },
+        "firstLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora del primer ingreso."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora de la última conexión."
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "Resumen corto del dispositivo/navegador utilizado.",
+          "maxLength": 200
+        }
+      },
+      "required": ["uid", "email", "displayName", "photoURL", "loginCount", "firstLoginAt", "lastLoginAt", "userAgent"]
+    }
+  },
+  "firestore": {
+    "/allowed_emails/{emailId}": {
+      "schema": { "$ref": "#/entities/AllowedEmail" },
+      "description": "Lista blanca de correos autorizados. ID de documento = correo normalizado en minúsculas."
+    },
+    "/access_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "Solicitudes de acceso enviadas por usuarios no autorizados. ID de documento = UID del solicitante."
+    },
+    "/user_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "Conteo de ingresos y última conexión por usuario autorizado. ID de documento = UID del usuario."
+    }
+  }
+}

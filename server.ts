@@ -16,16 +16,22 @@ const MAX_TOTAL_CHARS = 12000;
 const CHUNK_TARGET_CHARS = 1400;
 const MAX_CACHE_ENTRIES = 40;
 
-// Dedicated v1beta client required for speechMetadata and speechConfig
-const ttsAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: 'v1beta',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+// Dedicated v1beta client initialized lazily so startup never fails if GEMINI_API_KEY is missing
+let ttsAiInstance: GoogleGenAI | null = null;
+function getTtsClient(): GoogleGenAI {
+  if (!ttsAiInstance) {
+    ttsAiInstance = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return ttsAiInstance;
+}
 
 // Simple LRU audio cache to make replays instant
 const audioCache = new Map<string, Buffer>();
@@ -96,7 +102,7 @@ async function synthesizeChunk(
   voiceName: string,
   style: string
 ): Promise<Buffer> {
-  const response = await ttsAi.models.generateContent({
+  const response = await getTtsClient().models.generateContent({
     model: 'gemini-3.8-flash-lite-tts',
     contents: [
       {
@@ -205,7 +211,11 @@ async function startServer() {
     }
   });
 
-  const isProd = process.env.NODE_ENV === 'production';
+  const distDir = path.resolve(__dirname, 'dist');
+  const isProd =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.NODE_ENV !== 'development' &&
+      fs.existsSync(path.join(distDir, 'index.html')));
 
   if (!isProd) {
     process.env.DISABLE_HMR = 'true';

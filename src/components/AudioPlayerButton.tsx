@@ -61,22 +61,22 @@ export function AudioPlayerButton({
   const isCurrentlyPaused = isActive && isPaused;
 
   const baseSurface = isActive
-    ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+    ? 'audio-btn-3d-active'
     : variant === 'dark'
-      ? 'bg-white/15 hover:bg-white/25 text-white border-white/25 backdrop-blur-xs'
-      : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300/80 shadow-2xs';
+      ? 'audio-btn-3d-dark'
+      : 'audio-btn-3d-light';
 
   return (
     <div className="relative inline-flex items-center">
       <div
-        className={`inline-flex items-center gap-1 rounded-xl border transition-all duration-150 ${baseSurface} ${
+        className={`inline-flex items-center gap-1.5 rounded-xl select-none ${baseSurface} ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-xs'
         }`}
       >
         <button
           type="button"
           onClick={() => speak(text, id, title, mode)}
-          className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+          className="inline-flex items-center gap-1.5 font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
           title={
             isCurrentlyLoading
               ? 'Generando voz natural latina (clic para cancelar)'
@@ -91,22 +91,26 @@ export function AudioPlayerButton({
         >
           {isCurrentlyLoading ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" />
               <span>Preparando...</span>
             </>
           ) : isCurrentlyPlaying ? (
             <>
-              <Pause className="h-3.5 w-3.5 fill-current" />
+              <Pause className="h-3.5 w-3.5 fill-current text-amber-400" />
               <span>Pausar</span>
             </>
           ) : isCurrentlyPaused ? (
             <>
-              <Play className="h-3.5 w-3.5 fill-current" />
+              <Play className="h-3.5 w-3.5 fill-current text-amber-400" />
               <span>Reanudar</span>
             </>
           ) : (
             <>
-              <Volume2 className="h-3.5 w-3.5" />
+              <Volume2
+                className={`h-3.5 w-3.5 ${
+                  variant === 'dark' ? 'text-amber-400' : 'text-amber-600'
+                }`}
+              />
               <span>Escuchar</span>
             </>
           )}
