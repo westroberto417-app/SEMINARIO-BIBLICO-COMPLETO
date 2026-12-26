@@ -7,10 +7,12 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
+  EDGE_LATIN_VOICES,
   GEMINI_LATIN_VOICES,
   useSpeech,
+  type EdgeVoiceId,
   type GeminiVoiceId,
 } from '../context/SpeechContext';
 
@@ -18,9 +20,11 @@ interface AudioPlayerButtonProps {
   id: string;
   title?: string;
   text: string;
+  label?: string;
   compact?: boolean;
   variant?: 'light' | 'dark';
   mode?: 'default' | 'scripture';
+  align?: 'left' | 'right';
 }
 
 const SPEED_OPTIONS = [0.8, 0.92, 1.0, 1.15, 1.3];
@@ -29,13 +33,17 @@ export function AudioPlayerButton({
   id,
   title,
   text,
+  label = 'Escuchar',
   compact = false,
   variant = 'light',
   mode = 'default',
+  align = 'right',
 }: AudioPlayerButtonProps) {
   const {
     engine,
     setEngine,
+    edgeVoice,
+    setEdgeVoice,
     geminiVoice,
     setGeminiVoice,
     isLoading,
@@ -50,10 +58,38 @@ export function AudioPlayerButton({
     rate,
     setRate,
     speak,
+    speakAutoNatural,
     stop,
   } = useSpeech();
 
   const [showSettings, setShowSettings] = useState(false);
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  const handlePrimaryTap = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 1400);
+
+    // 3 rapid taps: automatically adopt the best natural voice and read immediately
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      setShowSettings(false);
+      speakAutoNatural(text, id, title, mode);
+      return;
+    }
+
+    // 2nd rapid tap while still preparing audio: let user see available voices easily
+    if (tapCountRef.current === 2 && isActive && isLoading) {
+      setShowSettings(true);
+      return;
+    }
+
+    // 1st tap: start/pause/resume immediately without waiting
+    speak(text, id, title, mode);
+  };
 
   const isActive = currentId === id;
   const isCurrentlyLoading = isActive && isLoading;
@@ -66,58 +102,59 @@ export function AudioPlayerButton({
       ? 'audio-btn-3d-dark'
       : 'audio-btn-3d-light';
 
+  const popoverAlignClass =
+    align === 'left' ? 'left-0 right-auto' : 'right-0 left-auto';
+
   return (
     <div className="relative inline-flex items-center">
       <div
         className={`inline-flex items-center gap-1.5 rounded-xl select-none ${baseSurface} ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-xs'
+          compact ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2.5 text-xs sm:text-sm'
         }`}
       >
         <button
           type="button"
-          onClick={() => speak(text, id, title, mode)}
-          className="inline-flex items-center gap-1.5 font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+          onClick={handlePrimaryTap}
+          className="inline-flex items-center gap-2 font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
           title={
             isCurrentlyLoading
-              ? 'Generando voz natural latina (clic para cancelar)'
+              ? 'Preparando audio (2 toques: elegir voz · 3 toques: voz natural automática)'
               : isCurrentlyPlaying
                 ? 'Pausar lectura en voz alta'
                 : isCurrentlyPaused
                   ? 'Reanudar lectura en voz alta'
-                  : engine === 'gemini'
-                    ? 'Escuchar con voz natural latina HD'
-                    : 'Escuchar con voz latina del navegador'
+                  : '1 toque: escuchar · 3 toques rápidos: voz natural automática'
           }
         >
           {isCurrentlyLoading ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" />
-              <span>Preparando...</span>
+              <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+              <span>Preparando audio...</span>
             </>
           ) : isCurrentlyPlaying ? (
             <>
-              <Pause className="h-3.5 w-3.5 fill-current text-amber-400" />
+              <Pause className="h-4 w-4 fill-current text-amber-400" />
               <span>Pausar</span>
             </>
           ) : isCurrentlyPaused ? (
             <>
-              <Play className="h-3.5 w-3.5 fill-current text-amber-400" />
+              <Play className="h-4 w-4 fill-current text-amber-400" />
               <span>Reanudar</span>
             </>
           ) : (
             <>
               <Volume2
-                className={`h-3.5 w-3.5 ${
+                className={`h-4 w-4 ${
                   variant === 'dark' ? 'text-amber-400' : 'text-amber-600'
                 }`}
               />
-              <span>Escuchar</span>
+              <span>{label}</span>
             </>
           )}
         </button>
 
         {isActive && !isCurrentlyLoading && progress > 0 && (
-          <span className="font-mono tabular-nums text-[11px] opacity-85 pl-1">
+          <span className="font-mono tabular-nums text-[11px] opacity-90 pl-1">
             {progress}%
           </span>
         )}
@@ -133,7 +170,7 @@ export function AudioPlayerButton({
             aria-label="Detener lectura"
             title="Detener"
           >
-            <Square className="h-3 w-3 fill-current" />
+            <Square className="h-3.5 w-3.5 fill-current" />
           </button>
         )}
 
@@ -143,9 +180,9 @@ export function AudioPlayerButton({
             e.stopPropagation();
             setShowSettings((prev) => !prev);
           }}
-          className="ml-0.5 rounded p-0.5 opacity-75 hover:opacity-100 transition-opacity cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500"
-          aria-label="Elegir voz natural latina y velocidad"
-          title="Elegir voz natural latina y velocidad"
+          className="ml-1 rounded p-0.5 opacity-75 hover:opacity-100 transition-opacity cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500"
+          aria-label="Elegir voz latina y velocidad"
+          title="Elegir voz latina y velocidad"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
         </button>
@@ -154,7 +191,7 @@ export function AudioPlayerButton({
       {isActive && statusMessage && (
         <div
           role="status"
-          className="absolute right-0 top-full mt-2 z-50 w-64 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-900 shadow-lg"
+          className={`absolute ${popoverAlignClass} top-full mt-2 z-50 w-72 max-w-[85vw] rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-900 shadow-lg`}
         >
           {statusMessage}
         </div>
@@ -167,10 +204,12 @@ export function AudioPlayerButton({
             onClick={() => setShowSettings(false)}
             aria-hidden="true"
           />
-          <div className="panel-3d absolute right-0 top-full mt-2 z-50 w-80 rounded-2xl p-4 text-slate-900">
+          <div
+            className={`panel-3d absolute ${popoverAlignClass} top-full mt-2 z-50 w-80 max-w-[90vw] rounded-2xl p-4 text-slate-900`}
+          >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-900">
-                Voz natural latina y velocidad
+                Motor de voz latina y velocidad
               </span>
               <button
                 type="button"
@@ -183,13 +222,13 @@ export function AudioPlayerButton({
             </div>
 
             <div className="space-y-4">
-              {/* Engine Selector */}
+              {/* 3-Tier Engine Selector */}
               <div>
                 <span className="block text-[11px] font-semibold text-slate-500 mb-1.5">
-                  Motor de locución
+                  Motor de locución (todos gratuitos)
                 </span>
                 <div
-                  className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1"
+                  className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1"
                   role="group"
                   aria-label="Motor de voz"
                 >
@@ -197,15 +236,29 @@ export function AudioPlayerButton({
                     type="button"
                     onClick={() => {
                       stop();
+                      setEngine('edge');
+                    }}
+                    className={`rounded-lg py-1.5 px-1.5 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      engine === 'edge'
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Edge Neural
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stop();
                       setEngine('gemini');
                     }}
-                    className={`rounded-lg py-1.5 px-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`rounded-lg py-1.5 px-1.5 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       engine === 'gemini'
                         ? 'bg-slate-900 text-white shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Natural HD (Estudio)
+                    Estudio HD
                   </button>
                   <button
                     type="button"
@@ -213,25 +266,53 @@ export function AudioPlayerButton({
                       stop();
                       setEngine('browser');
                     }}
-                    className={`rounded-lg py-1.5 px-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`rounded-lg py-1.5 px-1.5 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       engine === 'browser'
                         ? 'bg-slate-900 text-white shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Edge / Navegador
+                    Local
                   </button>
                 </div>
               </div>
 
               {/* Voice picker depending on engine */}
-              {engine === 'gemini' ? (
+              {engine === 'edge' ? (
+                <div>
+                  <label
+                    htmlFor={`edge-voice-${id}`}
+                    className="block text-[11px] font-semibold text-slate-500 mb-1.5"
+                  >
+                    Voz Microsoft Edge Neural (ilimitada)
+                  </label>
+                  <select
+                    id={`edge-voice-${id}`}
+                    value={edgeVoice}
+                    onChange={(e) => {
+                      stop();
+                      setEdgeVoice(e.target.value as EdgeVoiceId);
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:border-slate-900 focus:outline-none"
+                  >
+                    {EDGE_LATIN_VOICES.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label} — {v.description}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1.5 text-[11px] text-slate-500 leading-snug">
+                    Gratuita y sin límite diario en cualquier navegador o celular. Si
+                    estás sin internet, pasa automáticamente a la voz local.
+                  </p>
+                </div>
+              ) : engine === 'gemini' ? (
                 <div>
                   <label
                     htmlFor={`gemini-voice-${id}`}
                     className="block text-[11px] font-semibold text-slate-500 mb-1.5"
                   >
-                    Locutor en español latino
+                    Voz Estudio HD (cuota diaria gratuita)
                   </label>
                   <select
                     id={`gemini-voice-${id}`}
@@ -249,8 +330,8 @@ export function AudioPlayerButton({
                     ))}
                   </select>
                   <p className="mt-1.5 text-[11px] text-slate-500 leading-snug">
-                    Si estás sin conexión, cambia automáticamente a la mejor voz
-                    latina de tu navegador.
+                    Si se alcanza el límite diario gratuito, cambia automáticamente a
+                    Microsoft Edge Neural para no interrumpir la lectura.
                   </p>
                 </div>
               ) : (
@@ -259,7 +340,7 @@ export function AudioPlayerButton({
                     htmlFor={`voice-select-${id}`}
                     className="block text-[11px] font-semibold text-slate-500 mb-1.5"
                   >
-                    Voz latina de Edge / navegador
+                    Voz local del dispositivo (funciona sin internet)
                   </label>
                   {voices.length > 0 ? (
                     <select
@@ -284,9 +365,7 @@ export function AudioPlayerButton({
                     </select>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      Se utilizará la voz latina predeterminada del navegador. Para
-                      voces gratuitas Edge Online (Elena, Tomás, Dalia), abre la app
-                      en Microsoft Edge.
+                      Se usará la voz predeterminada de tu dispositivo.
                     </p>
                   )}
                 </div>
@@ -319,6 +398,13 @@ export function AudioPlayerButton({
                   ))}
                 </div>
               </div>
+
+              <p className="pt-2 border-t border-slate-100 text-[11px] leading-snug text-slate-500">
+                <strong className="text-slate-700">Atajo rápido:</strong> si tocas{' '}
+                <strong>3 veces seguidas</strong> «{label}», la app elige
+                automáticamente la mejor voz natural disponible y comienza a leer sin
+                configurar nada.
+              </p>
             </div>
           </div>
         </>

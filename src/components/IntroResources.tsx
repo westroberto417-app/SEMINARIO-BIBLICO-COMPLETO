@@ -1,8 +1,12 @@
-import { ArrowUpRight, FolderOpen, Library } from 'lucide-react';
-import { GOOGLE_DRIVE_FOLDER_URL, RECURSOS_GENERALES } from '../data/resourcesData';
+import { ArrowUpRight, Library } from 'lucide-react';
+import { useState } from 'react';
+import { RECURSOS_GENERALES } from '../data/resourcesData';
 import { getResourceIcon, getResourceLabel } from '../utils/resourceHelpers';
+import { CourseLibraryModal } from './CourseLibraryModal';
 
 export function IntroResources() {
+  const [libraryOpen, setLibraryOpen] = useState(false);
+
   return (
     <section className="py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -22,16 +26,14 @@ export function IntroResources() {
             </p>
           </div>
 
-          <a
-            href={GOOGLE_DRIVE_FOLDER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900 transition-colors whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => setLibraryOpen(true)}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
           >
-            <FolderOpen className="h-4 w-4" />
-            <span>Ver biblioteca en Drive</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
+            <Library className="h-4 w-4" />
+            <span>Ver biblioteca del curso</span>
+          </button>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -84,6 +86,12 @@ export function IntroResources() {
           })}
         </div>
       </div>
+
+      <CourseLibraryModal
+        isOpen={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        initialFilter="all"
+      />
     </section>
   );
 }

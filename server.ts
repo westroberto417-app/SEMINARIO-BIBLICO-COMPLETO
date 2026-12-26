@@ -6,15 +6,56 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express from 'express';
 
-dotenv.config();
+try {
+  dotenv.config();
+} catch {
+  // Environment variables are injected directly in Cloud Run
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ALLOWED_VOICES = new Set(['Charon', 'Kore', 'Zephyr', 'Fenrir', 'Puck']);
-const MAX_TOTAL_CHARS = 12000;
-const CHUNK_TARGET_CHARS = 1400;
-const MAX_CACHE_ENTRIES = 40;
+const ALLOWED_GEMINI_VOICES = new Set(['Charon', 'Kore', 'Zephyr', 'Fenrir', 'Puck']);
+const ALLOWED_EDGE_VOICES = new Set([
+  'es-AR-TomasNeural',
+  'es-AR-ElenaNeural',
+  'es-MX-JorgeNeural',
+  'es-MX-DaliaNeural',
+  'es-CO-GonzaloNeural',
+  'es-CO-SalomeNeural',
+]);
+const GEMINI_TO_EDGE_FALLBACK: Record<string, string> = {
+  Charon: 'es-AR-TomasNeural',
+  Kore: 'es-MX-DaliaNeural',
+  Zephyr: 'es-AR-ElenaNeural',
+  Fenrir: 'es-MX-JorgeNeural',
+  Puck: 'es-CO-GonzaloNeural',
+};
+const MAX_TOTAL_CHARS = 24000;
+const CHUNK_GEMINI_CHARS = 4500;
+const CHUNK_EDGE_CHARS = 3200;
+const MAX_CACHE_ENTRIES = 160;
+
+// In-memory cooldown when Gemini TTS Free Tier quota (429 RESOURCE_EXHAUSTED) is reached
+let ttsQuotaCooldownUntil = 0;
+
+function isQuotaExhaustedError(err: unknown): { isQuota: boolean; retryAfterSec: number } {
+  const e = err as { status?: number; code?: number; message?: string };
+  const msg = typeof e?.message === 'string' ? e.message : String(err || '');
+  const isQuota =
+    e?.status === 429 ||
+    e?.code === 429 ||
+    msg.includes('"code":429') ||
+    msg.includes('RESOURCE_EXHAUSTED') ||
+    msg.toLowerCase().includes('exceeded your current quota');
+
+  if (!isQuota) return { isQuota: false, retryAfterSec: 0 };
+
+  const match = msg.match(/"retryDelay"\s*:\s*"(\d+)s"/i);
+  const parsed = match ? Number.parseInt(match[1], 10) : 900;
+  const retryAfterSec = Math.max(300, Math.min(Number.isFinite(parsed) ? parsed : 900, 7200));
+  return { isQuota: true, retryAfterSec };
+}
 
 // Dedicated v1beta client initialized lazily so startup never fails if GEMINI_API_KEY is missing
 let ttsAiInstance: GoogleGenAI | null = null;
@@ -33,17 +74,22 @@ function getTtsClient(): GoogleGenAI {
   return ttsAiInstance;
 }
 
-// Simple LRU audio cache to make replays instant
-const audioCache = new Map<string, Buffer>();
+interface CachedAudio {
+  buf: Buffer;
+  contentType: string;
+}
 
-function setCachedAudio(key: string, buf: Buffer) {
+// Simple LRU audio cache to make replays instant
+const audioCache = new Map<string, CachedAudio>();
+
+function setCachedAudio(key: string, entry: CachedAudio) {
   if (audioCache.has(key)) {
     audioCache.delete(key);
   } else if (audioCache.size >= MAX_CACHE_ENTRIES) {
     const oldestKey = audioCache.keys().next().value;
     if (oldestKey) audioCache.delete(oldestKey);
   }
-  audioCache.set(key, buf);
+  audioCache.set(key, entry);
 }
 
 function splitIntoChunks(text: string, maxLen: number): string[] {
@@ -90,14 +136,47 @@ function concatenateWavBuffers(buffers: Buffer[]): Buffer {
   );
   const totalPcmBytes = pcmParts.reduce((acc, p) => acc + p.length, 0);
 
-  // Update RIFF chunk size (offset 4) and data subchunk size (offset 40)
   header.writeUInt32LE(36 + totalPcmBytes, 4);
   header.writeUInt32LE(totalPcmBytes, 40);
 
   return Buffer.concat([header, ...pcmParts]);
 }
 
-async function synthesizeChunk(
+function escapeSsmlText(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+async function synthesizeEdgeChunk(chunkText: string, voiceName: string): Promise<Buffer> {
+  const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  const safeText = escapeSsmlText(chunkText);
+  const { audioStream } = tts.toStream(safeText);
+  const parts: Buffer[] = [];
+  for await (const chunk of audioStream) {
+    parts.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  const merged = Buffer.concat(parts);
+  if (merged.length === 0) {
+    throw new Error('No se recibió audio de Microsoft Edge Neural.');
+  }
+  return merged;
+}
+
+async function synthesizeEdgeText(text: string, voiceName: string): Promise<Buffer> {
+  const chunks = splitIntoChunks(text, CHUNK_EDGE_CHARS);
+  const mp3Parts: Buffer[] = [];
+  for (const chunk of chunks) {
+    const buf = await synthesizeEdgeChunk(chunk, voiceName);
+    mp3Parts.push(buf);
+  }
+  return Buffer.concat(mp3Parts);
+}
+
+async function synthesizeGeminiChunk(
   chunkText: string,
   voiceName: string,
   style: string
@@ -139,74 +218,169 @@ async function synthesizeChunk(
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '128kb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
 
   app.post('/api/tts', async (req, res) => {
-    try {
-      if (!process.env.GEMINI_API_KEY) {
-        res.status(503).json({
-          error:
-            'El servicio de voz natural no está configurado en el servidor. Usando voz local del navegador.',
-          code: 'NO_API_KEY',
+    const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    if (!rawText) {
+      res.status(400).json({ error: 'Se requiere texto para leer.' });
+      return;
+    }
+
+    const text = rawText.slice(0, MAX_TOTAL_CHARS);
+    const provider = req.body?.provider === 'gemini' ? 'gemini' : 'edge';
+
+    const requestedEdgeVoice =
+      typeof req.body?.edgeVoice === 'string' ? req.body.edgeVoice : 'es-AR-TomasNeural';
+    const edgeVoice = ALLOWED_EDGE_VOICES.has(requestedEdgeVoice)
+      ? requestedEdgeVoice
+      : 'es-AR-TomasNeural';
+
+    const requestedGeminiVoice =
+      typeof req.body?.voiceName === 'string' ? req.body.voiceName : 'Charon';
+    const geminiVoice = ALLOWED_GEMINI_VOICES.has(requestedGeminiVoice)
+      ? requestedGeminiVoice
+      : 'Charon';
+
+    const style =
+      typeof req.body?.style === 'string' && req.body.style.trim().length > 0
+        ? req.body.style.trim().slice(0, 300)
+        : 'Locutor profesional en español latinoamericano neutro, voz cálida, natural, pausada, clara y reverente, ideal para enseñanza bíblica y lectura ministerial.';
+
+    const sendCachedOrBuffer = (buf: Buffer, contentType: string, usedProvider: string) => {
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('X-TTS-Provider', usedProvider);
+      res.send(buf);
+    };
+
+    // 1. Primary path: Microsoft Edge Neural (free, unlimited, Latin American Spanish)
+    if (provider === 'edge') {
+      const edgeCacheKey = crypto
+        .createHash('sha256')
+        .update(`edge::${edgeVoice}::${text}`)
+        .digest('hex');
+
+      const cachedEdge = audioCache.get(edgeCacheKey);
+      if (cachedEdge) {
+        sendCachedOrBuffer(cachedEdge.buf, cachedEdge.contentType, 'edge');
+        return;
+      }
+
+      try {
+        const mp3 = await synthesizeEdgeText(text, edgeVoice);
+        setCachedAudio(edgeCacheKey, { buf: mp3, contentType: 'audio/mpeg' });
+        sendCachedOrBuffer(mp3, 'audio/mpeg', 'edge');
+        return;
+      } catch (edgeErr: unknown) {
+        const e = edgeErr as { message?: string };
+        console.warn('[TTS] Edge Neural temporalmente no disponible:', e?.message || edgeErr);
+
+        // Try Gemini free TTS if configured and not in quota cooldown
+        if (process.env.GEMINI_API_KEY && Date.now() >= ttsQuotaCooldownUntil) {
+          try {
+            const chunks = splitIntoChunks(text, CHUNK_GEMINI_CHARS);
+            const wavBuffers: Buffer[] = [];
+            for (const chunk of chunks) {
+              wavBuffers.push(await synthesizeGeminiChunk(chunk, geminiVoice, style));
+            }
+            const finalWav = concatenateWavBuffers(wavBuffers);
+            sendCachedOrBuffer(finalWav, 'audio/wav', 'gemini-fallback');
+            return;
+          } catch (gemErr: unknown) {
+            const { isQuota, retryAfterSec } = isQuotaExhaustedError(gemErr);
+            if (isQuota) ttsQuotaCooldownUntil = Date.now() + retryAfterSec * 1000;
+          }
+        }
+
+        res.status(200).json({
+          fallback: true,
+          code: 'TTS_UNAVAILABLE',
+          error: 'Usando voz latina local del navegador.',
         });
         return;
       }
+    }
 
-      const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
-      if (!rawText) {
-        res.status(400).json({ error: 'Se requiere texto para leer.' });
-        return;
+    // 2. Gemini TTS path (free tier) with automatic seamless fallback to Microsoft Edge Neural
+    const gemCacheKey = crypto
+      .createHash('sha256')
+      .update(`gemini::${geminiVoice}::${style}::${text}`)
+      .digest('hex');
+
+    const cachedGem = audioCache.get(gemCacheKey);
+    if (cachedGem) {
+      sendCachedOrBuffer(cachedGem.buf, cachedGem.contentType, 'gemini');
+      return;
+    }
+
+    const fallbackEdgeVoice = GEMINI_TO_EDGE_FALLBACK[geminiVoice] || edgeVoice;
+    const tryEdgeFallback = async (reason: string) => {
+      try {
+        const fbKey = crypto
+          .createHash('sha256')
+          .update(`edge::${fallbackEdgeVoice}::${text}`)
+          .digest('hex');
+        const cachedFb = audioCache.get(fbKey);
+        if (cachedFb) {
+          sendCachedOrBuffer(cachedFb.buf, cachedFb.contentType, 'edge-fallback');
+          return true;
+        }
+        const mp3 = await synthesizeEdgeText(text, fallbackEdgeVoice);
+        setCachedAudio(fbKey, { buf: mp3, contentType: 'audio/mpeg' });
+        sendCachedOrBuffer(mp3, 'audio/mpeg', 'edge-fallback');
+        return true;
+      } catch (fbErr: unknown) {
+        const e = fbErr as { message?: string };
+        console.warn(`[TTS] Respaldo Edge tras ${reason} falló:`, e?.message || fbErr);
+        return false;
       }
+    };
 
-      const text = rawText.slice(0, MAX_TOTAL_CHARS);
-      const requestedVoice =
-        typeof req.body?.voiceName === 'string' ? req.body.voiceName : 'Charon';
-      const voiceName = ALLOWED_VOICES.has(requestedVoice)
-        ? requestedVoice
-        : 'Charon';
+    if (!process.env.GEMINI_API_KEY || Date.now() < ttsQuotaCooldownUntil) {
+      const ok = await tryEdgeFallback('cuota/clave Gemini');
+      if (ok) return;
+      res.status(200).json({
+        fallback: true,
+        code: 'QUOTA_EXCEEDED',
+        error: 'Límite diario de Gemini alcanzado. Reproduciendo con voz local del navegador.',
+      });
+      return;
+    }
 
-      const style =
-        typeof req.body?.style === 'string' && req.body.style.trim().length > 0
-          ? req.body.style.trim().slice(0, 300)
-          : 'Locutor profesional en español latinoamericano neutro, voz cálida, natural, pausada, clara y reverente, ideal para enseñanza bíblica y lectura ministerial.';
-
-      const cacheKey = crypto
-        .createHash('sha256')
-        .update(`${voiceName}::${style}::${text}`)
-        .digest('hex');
-
-      const cached = audioCache.get(cacheKey);
-      if (cached) {
-        res.setHeader('Content-Type', 'audio/wav');
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-        res.send(cached);
-        return;
-      }
-
-      const chunks = splitIntoChunks(text, CHUNK_TARGET_CHARS);
+    try {
+      const chunks = splitIntoChunks(text, CHUNK_GEMINI_CHARS);
       const wavBuffers: Buffer[] = [];
-
       for (const chunk of chunks) {
-        const buf = await synthesizeChunk(chunk, voiceName, style);
-        wavBuffers.push(buf);
+        wavBuffers.push(await synthesizeGeminiChunk(chunk, geminiVoice, style));
+      }
+      const finalWav = concatenateWavBuffers(wavBuffers);
+      setCachedAudio(gemCacheKey, { buf: finalWav, contentType: 'audio/wav' });
+      sendCachedOrBuffer(finalWav, 'audio/wav', 'gemini');
+    } catch (err: unknown) {
+      const { isQuota, retryAfterSec } = isQuotaExhaustedError(err);
+      if (isQuota) {
+        ttsQuotaCooldownUntil = Date.now() + retryAfterSec * 1000;
+        console.warn(
+          `[TTS] Cuota diaria Gemini alcanzada; cambiando automáticamente a voz gratuita Microsoft Edge Neural (${Math.round(retryAfterSec / 60)} min).`
+        );
+      } else {
+        const errorObj = err as { message?: string };
+        console.warn('[TTS] Error temporal Gemini TTS:', errorObj?.message || err);
       }
 
-      const finalWav = concatenateWavBuffers(wavBuffers);
-      setCachedAudio(cacheKey, finalWav);
+      const ok = await tryEdgeFallback(isQuota ? 'cuota Gemini' : 'error Gemini');
+      if (ok) return;
 
-      res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.send(finalWav);
-    } catch (err: unknown) {
-      const errorObj = err as { status?: number; message?: string };
-      const status = typeof errorObj?.status === 'number' ? errorObj.status : 500;
-      const message =
-        status === 429
-          ? 'Se alcanzó temporalmente el límite de audio natural. Cambiando a voz del navegador.'
-          : 'No se pudo generar el audio natural en este momento.';
-      console.error('TTS error:', errorObj?.message || err);
-      res.status(status >= 400 && status < 600 ? status : 500).json({
-        error: message,
+      res.status(200).json({
+        fallback: true,
+        code: isQuota ? 'QUOTA_EXCEEDED' : 'TTS_UNAVAILABLE',
+        retryAfterSec: isQuota ? retryAfterSec : undefined,
+        error: 'Reproduciendo automáticamente con la voz latina del navegador.',
       });
     }
   });
@@ -306,11 +480,45 @@ export class ErrorOverlay extends HTMLElement {}
 
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
+    const STATIC_EXT_RE =
+      /\.(?:js|mjs|cjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|json|webmanifest|mp3|wav|ogg|mp4|pdf|txt|xml)$/i;
+
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders(res, filePath) {
+          const base = path.basename(filePath);
+          if (
+            base === 'index.html' ||
+            base === 'sw.js' ||
+            base === 'manifest.webmanifest' ||
+            base.startsWith('workbox-')
+          ) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
+
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      // Never return index.html for missing JS/CSS/static assets (prevents MIME-type white screen)
+      if (req.path.startsWith('/assets/') || STATIC_EXT_RE.test(req.path)) {
+        res.status(404).type('text/plain').send('Asset not found');
+        return;
+      }
       const indexHtml = path.join(distDir, 'index.html');
       if (fs.existsSync(indexHtml)) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
         res.sendFile(indexHtml);
       } else {
         res.status(404).send('Build not found');

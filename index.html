@@ -37,7 +37,78 @@
     />
   </head>
   <body class="bg-[#e4ebf4] text-slate-900 antialiased selection:bg-amber-500 selection:text-slate-950">
-    <div id="root"></div>
+    <div id="root">
+      <div class="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100 px-6 text-center font-sans">
+        <div>
+          <p class="text-sm font-semibold tracking-wide">Cargando Capacitación Cristiana Bíblica...</p>
+          <p id="ccb-boot-hint" class="mt-2 text-xs text-slate-400 hidden">
+            Si la pantalla tarda demasiado, tocá el botón para actualizar la caché.
+          </p>
+          <button
+            id="ccb-boot-reload"
+            type="button"
+            class="mt-4 hidden rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 cursor-pointer"
+          >
+            Actualizar y recargar
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var resetAndReload = function () {
+          var finish = function () { window.location.reload(); };
+          try {
+            var tasks = [];
+            if ('serviceWorker' in navigator) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                })
+              );
+            }
+            if ('caches' in window) {
+              tasks.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                })
+              );
+            }
+            Promise.all(tasks).then(finish, finish);
+          } catch (e) {
+            finish();
+          }
+        };
+
+        var btn = document.getElementById('ccb-boot-reload');
+        if (btn) btn.addEventListener('click', resetAndReload);
+
+        // If a hashed JS/CSS asset fails to load after a deploy, clear stale caches once
+        window.addEventListener(
+          'error',
+          function (ev) {
+            var target = ev && ev.target;
+            if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+              try {
+                if (!sessionStorage.getItem('ccb_asset_recovered')) {
+                  sessionStorage.setItem('ccb_asset_recovered', '1');
+                  resetAndReload();
+                }
+              } catch (e) {}
+            }
+          },
+          true
+        );
+
+        // Show manual reload button only if React still hasn't mounted after 6 seconds
+        setTimeout(function () {
+          var hint = document.getElementById('ccb-boot-hint');
+          var reloadBtn = document.getElementById('ccb-boot-reload');
+          if (hint) hint.classList.remove('hidden');
+          if (reloadBtn) reloadBtn.classList.remove('hidden');
+        }, 6000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

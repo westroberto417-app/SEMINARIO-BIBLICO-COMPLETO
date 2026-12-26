@@ -53,8 +53,9 @@ function GateBackdrop({ children }: { children: ReactNode }) {
 
       <div className="relative z-10 w-full max-w-md">{children}</div>
 
-      <p className="relative z-10 mt-8 text-center text-xs text-slate-400">
-        Seminario Ministerial · Pastores Esteban West &amp; Jorgelina González
+      <p className="relative z-10 mt-8 text-center text-xs font-semibold text-white tracking-wide [text-shadow:0_2px_6px_rgba(0,0,0,0.95),0_0_12px_rgba(251,191,36,0.28)]">
+        © {new Date().getFullYear()} Seminario Ministerial — Pastores Esteban West y
+        Jorgelina González. Todos los derechos reservados.
       </p>
     </div>
   );

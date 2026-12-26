@@ -16,14 +16,20 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-16">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950 font-bold shadow-sm">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="group inline-flex items-center gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 rounded-xl"
+              title="Volver a la parte superior"
+              aria-label="Capacitación Cristiana Bíblica — Volver arriba"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950 font-bold shadow-sm transition-transform group-hover:scale-105 group-hover:-translate-y-0.5">
                 <BookOpen className="h-5 w-5" />
               </div>
-              <span className="font-heading text-2xl font-bold text-white">
+              <span className="font-heading text-2xl font-bold text-white transition-colors group-hover:text-amber-300">
                 Capacitación Cristiana Bíblica
               </span>
-            </div>
+            </button>
             <p className="text-sm leading-relaxed text-slate-300 max-w-md">
               Programa formativo ministerial compilado por los Pastores Esteban West y
               Jorgelina González, integrando las enseñanzas de reconocidos ministros y
@@ -95,12 +101,30 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="mt-12 border-t border-slate-800 pt-6 pb-5 text-[11px] leading-relaxed text-slate-400">
+          <p className="text-slate-300 font-semibold uppercase tracking-wider text-[10px] mb-1.5">
+            Notas al pie — Fuentes, exponentes y obras de referencia consultadas
+          </p>
           <p>
+            <strong className="text-slate-300 font-medium">Exponentes y maestros de referencia:</strong>{' '}
+            Armando Alducín, Bernardo Stamateas, Billy Graham, Charles Spurgeon, Dante Gebel,
+            Derek Prince, Guillermo Maldonado, John MacArthur y Luis Palau. La atribución específica
+            de cada lección figura al pie de su respectivo estudio.
+          </p>
+          <p className="mt-1">
+            <strong className="text-slate-300 font-medium">Diccionarios y comentarios bíblicos de apoyo:</strong>{' '}
+            Diccionario Expositivo de Palabras del Antiguo y Nuevo Testamento (W. E. Vine),
+            Nuevo Diccionario Bíblico Certeza, Diccionario Bíblico Ilustrado Vila-Escuain,
+            Concordancia Strong y Comentario Bíblico Matthew Henry.
+          </p>
+        </div>
+
+        <div className="border-t border-slate-700/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <p className="text-white font-semibold tracking-wide text-center sm:text-left [text-shadow:0_2px_6px_rgba(0,0,0,0.9),0_0_12px_rgba(251,191,36,0.28)]">
             © {new Date().getFullYear()} Seminario Ministerial — Pastores Esteban West
             y Jorgelina González. Todos los derechos reservados.
           </p>
-          <p className="flex items-center gap-1.5 text-slate-400">
+          <p className="flex items-center gap-1.5 text-slate-200 font-medium [text-shadow:0_1px_4px_rgba(0,0,0,0.85)]">
             <span>Para la gloria de Dios</span>
             <Heart className="h-3.5 w-3.5 text-red-400 fill-red-400" />
           </p>

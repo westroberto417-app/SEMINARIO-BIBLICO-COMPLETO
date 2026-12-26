@@ -40,7 +40,9 @@ export function LessonCard({ leccion, nivelId, index }: LessonCardProps) {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
-              <span className="font-medium text-slate-600">{leccion.ministro}</span>
+              <span className="font-medium text-slate-600 tabular-nums">
+                Lección {index + 1}
+              </span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
                 {leccion.secciones.length} puntos
@@ -72,7 +74,7 @@ export function LessonCard({ leccion, nivelId, index }: LessonCardProps) {
       </div>
 
       <div className="mt-4 pt-3.5 border-t border-slate-200/70 flex items-center justify-between gap-3">
-        <p className="truncate scripture-ornate-card text-[15px]">
+        <p className="truncate scripture-ornate-card !text-red-700 text-[15px]">
           {leccion.versiculo}
         </p>
         <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900" />

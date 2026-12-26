@@ -22,7 +22,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "El sistema global y sus verdades invisibles",
           "versiculo": "No améis al mundo, ni las cosas que están en el mundo. — 1 Juan 2:15",
           "ministro": "Armando Alducín",
-          "introduccion": "Existe un sistema global de engaños que moldea silenciosamente nuestra forma de pensar, sentir y vivir. Las grandes corporaciones, los intereses económicos, la publicidad y el consumismo apuntan a una sutil autodestrucción del hombre en lugar de su salvación. El apóstol Juan nos advierte sobre el 'mundo' y sus sistemas, y el pastor Armando Alducín ha denunciado con claridad cómo las ideologías modernas esclavizan a las masas sin que estas lo perciban.",
+          "introduccion": "Existe un sistema global de engaños que moldea silenciosamente nuestra forma de pensar, sentir y vivir. Las grandes corporaciones, los intereses económicos, la publicidad y el consumismo apuntan a una sutil autodestrucción del hombre en lugar de su salvación. El apóstol Juan nos advierte sobre el 'mundo' y sus sistemas, y cómo las ideologías modernas esclavizan a las masas sin que estas lo perciban.",
           "secciones": [
             {
               "titulo": "¿Qué es la Matrix espiritual?",
@@ -30,7 +30,7 @@ export const CURSO_DATA: Curso = {
             },
             {
               "titulo": "Los intereses detrás del sistema",
-              "contenido": "Dante Gebel ha señalado cómo la cultura del espectáculo y los medios moldean los valores de la juventud. Detrás de cada tendencia hay intereses económicos y políticos. El sistema necesita consumidores insatisfechos, personas que nunca tengan suficiente, que vivan comparándose y persiguiendo una felicidad que nunca llega. Este es el corazón del consumismo: hacerte creer que necesitas algo externo para ser completo, cuando la verdadera plenitud solo se halla en Dios."
+              "contenido": "La cultura del espectáculo y los medios moldean silenciosamente los valores de la juventud. Detrás de cada tendencia hay intereses económicos y políticos. El sistema necesita consumidores insatisfechos, personas que nunca tengan suficiente, que vivan comparándose y persiguiendo una felicidad que nunca llega. Este es el corazón del consumismo: hacerte creer que necesitas algo externo para ser completo, cuando la verdadera plenitud solo se halla en Dios."
             },
             {
               "titulo": "El llamado a despertar",
@@ -49,7 +49,7 @@ export const CURSO_DATA: Curso = {
           "secciones": [
             {
               "titulo": "Ciencia vs. cientificismo",
-              "contenido": "La ciencia verdadera es un don de Dios; es la búsqueda honesta del conocimiento mediante la observación y la experimentación. El cientificismo, en cambio, es una ideología que eleva la ciencia a religión, descartando todo lo que no puede medirse en un laboratorio. El apóstol Pablo advirtió a Timoteo sobre la 'ciencia falsamente llamada ciencia'. Guillermo Maldonado enseña que cuando la ciencia se convierte en dogma que excluye a Dios, deja de ser ciencia y se transforma en fe ciega."
+              "contenido": "La ciencia verdadera es un don de Dios; es la búsqueda honesta del conocimiento mediante la observación y la experimentación. El cientificismo, en cambio, es una ideología que eleva la ciencia a religión, descartando todo lo que no puede medirse en un laboratorio. El apóstol Pablo advirtió a Timoteo sobre la 'ciencia falsamente llamada ciencia'. Cuando la ciencia se convierte en dogma que excluye a Dios, deja de ser ciencia y se transforma en fe ciega."
             },
             {
               "titulo": "Teorías presentadas como hechos",
@@ -68,7 +68,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Consumismo, música, Hollywood y modelos falsos",
           "versiculo": "No os conforméis a este siglo, sino transformaos — Romanos 12:2",
           "ministro": "Dante Gebel",
-          "introduccion": "La cultura de la moda propone modelos de vida que se presentan como ideales a seguir: el consumismo, la música, Hollywood y diversos patrones de conducta. Pero detrás de muchos de estos modelos hay vacío, adicción y frustración. Dante Gebel, conocido por su capacidad de conectar con la juventud, ha advertido cómo estos patrones moldean identidades rotas.",
+          "introduccion": "La cultura de la moda propone modelos de vida que se presentan como ideales a seguir: el consumismo, la música, Hollywood y diversos patrones de conducta. Pero detrás de muchos de estos modelos hay vacío, adicción y frustración, que terminan moldeando identidades rotas.",
           "secciones": [
             {
               "titulo": "El consumismo como religión",
@@ -91,7 +91,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Propuestas sociales que esclavizan en lugar de liberar",
           "versiculo": "Mi reino no es de este mundo — Juan 18:36",
           "ministro": "Armando Alducín",
-          "introduccion": "Diversos movimientos políticos globales se presentan como soluciones a los problemas de la sociedad, pero en la práctica no han resuelto los problemas reales y, muchas veces, han esclavizado más a las masas, empujándolas a seguir patrones ciegos que llevan al fanatismo. Armando Alducín ha explicado con claridad las ideologías detrás de estos movimientos.",
+          "introduccion": "Diversos movimientos políticos globales se presentan como soluciones a los problemas de la sociedad, pero en la práctica no han resuelto los problemas reales y, muchas veces, han esclavizado más a las masas, empujándolas a seguir patrones ciegos que llevan al fanatismo. En esta lección examinamos con claridad las ideologías detrás de estos movimientos.",
           "secciones": [
             {
               "titulo": "Ideologías que prometen y no cumplen",
@@ -114,7 +114,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "El yo como centro del universo",
           "versiculo": "Nada hagáis por contienda o por vanagloria; antes bien con humildad, estimando cada uno a los demás como superiores a él mismo — Filipenses 2:3",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "Vivimos en la era del 'yo'. Filosofías como el individualismo extremo, el narcisismo y el relativismo moral colocan al ser humano en el centro de todo. Bernardo Stamateas, experto en sanidad interior, ha mostrado cómo el egoísmo destruye relaciones y empobrece el alma.",
+          "introduccion": "Vivimos en la era del 'yo'. Filosofías como el individualismo extremo, el narcisismo y el relativismo moral colocan al ser humano en el centro de todo, pero el egoísmo termina destruyendo relaciones y empobreciendo el alma.",
           "secciones": [
             {
               "titulo": "El individualismo como enfermedad del alma",
@@ -137,7 +137,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Cuando la religión se vuelve negocio",
           "versiculo": "Mi casa será llamada casa de oración, mas vosotros la habéis hecho cueva de ladrones — Mateo 21:13",
           "ministro": "Luis Palau",
-          "introduccion": "No todo lo que se llama religión viene de Dios. Muchos movimientos religiosos tienen detrás intereses políticos y económicos que distorsionan el mensaje del Evangelio. Luis Palau, evangelista de millones, siempre enfatizó un Evangelio centrado en Cristo y no en los intereses de los hombres.",
+          "introduccion": "No todo lo que se llama religión viene de Dios. Muchos movimientos religiosos tienen detrás intereses políticos y económicos que distorsionan el mensaje del Evangelio. La Escritura nos llama a volver a un Evangelio centrado en Cristo y no en los intereses de los hombres.",
           "secciones": [
             {
               "titulo": "La religión como instrumento de control",
@@ -145,7 +145,7 @@ export const CURSO_DATA: Curso = {
             },
             {
               "titulo": "El Evangelio vs. el negocio religioso",
-              "contenido": "El verdadero Evangelio no se vende ni se compra. La salvación es un regalo gratuito (Efesios 2:8-9). Cuando una religión reduce la fe a transacciones económicas, traiciona el corazón del mensaje de Cristo. Luis Palau predicó siempre un Evangelio puro, sin manipulación, centrado en el amor de Dios manifestado en la cruz."
+              "contenido": "El verdadero Evangelio no se vende ni se compra. La salvación es un regalo gratuito (Efesios 2:8-9). Cuando una religión reduce la fe a transacciones económicas, traiciona el corazón del mensaje de Cristo. El Evangelio bíblico es puro, libre de manipulación, y está centrado en el amor de Dios manifestado en la cruz."
             },
             {
               "titulo": "Discernimiento espiritual",
@@ -160,7 +160,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Espiritismo, astrología y poderes oscuros",
           "versiculo": "No se hallará en ti quien consulte a los muertos, ni adivino, ni agorero — Deuteronomio 18:10",
           "ministro": "Guillermo Maldonado",
-          "introduccion": "El ocultismo se ha popularizado enormemente: horóscopos, cartas del tarot, consultas a mediums, hechicería, y prácticas espirituales de origen oscuro. La Biblia es clara y contundente al respecto. Guillermo Maldonado ha enseñado extensamente sobre la realidad del mundo espiritual y los peligros del ocultismo.",
+          "introduccion": "El ocultismo se ha popularizado enormemente: horóscopos, cartas del tarot, consultas a mediums, hechicería, y prácticas espirituales de origen oscuro. La Biblia es clara y contundente respecto a la realidad del mundo espiritual y los peligros del ocultismo.",
           "secciones": [
             {
               "titulo": "La realidad del mundo espiritual",
@@ -183,7 +183,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Diseño biológico y cosmológico",
           "versiculo": "Los cielos cuentan la gloria de Dios — Salmo 19:1",
           "ministro": "Billy Graham",
-          "introduccion": "Lejos de contradecir la fe, la ciencia moderna revela cada vez más la evidencia de un Diseñador. A nivel biológico y cosmológico, el universo muestra señales inequívocas de diseño. Billy Graham siempre sostuvo que la ciencia y la fe, bien entendidas, son amigas, no enemigas.",
+          "introduccion": "Lejos de contradecir la fe, la ciencia moderna revela cada vez más la evidencia de un Diseñador. A nivel biológico y cosmológico, el universo muestra señales inequívocas de diseño. La ciencia y la fe, bien entendidas, son amigas, no enemigas.",
           "secciones": [
             {
               "titulo": "Evidencia biológica: el diseño del cuerpo",
@@ -195,7 +195,7 @@ export const CURSO_DATA: Curso = {
             },
             {
               "titulo": "Fe y ciencia, aliadas",
-              "contenido": "Billy Graham decía: 'La Biblia nos dice cómo ir al cielo, no cómo son los cielos.' La ciencia responde al 'cómo', la fe al 'por qué'. Ambas son dones de Dios. Negar la evidencia del diseño es cerrar los ojos ante lo evidente. El creyente no teme a la ciencia; la abraza como una ventana más para contemplar la grandeza del Creador."
+              "contenido": "Como expresa una célebre síntesis cristiana: 'La Biblia nos dice cómo ir al cielo, no cómo son los cielos.' La ciencia responde al 'cómo', la fe al 'por qué'. Ambas son dones de Dios. Negar la evidencia del diseño es cerrar los ojos ante lo evidente. El creyente no teme a la ciencia; la abraza como una ventana más para contemplar la grandeza del Creador."
             }
           ],
           "reflexion": "Observa la naturaleza a tu alrededor: una flor, el cielo estrellado, tu propio cuerpo. Toma un momento para agradecer a Dios por Su diseño perfecto y confía en que Aquel que diseñó el universo cuida de ti."
@@ -218,7 +218,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "El diseño de Dios para rescatar al hombre",
           "versiculo": "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito — Juan 3:16",
           "ministro": "Billy Graham",
-          "introduccion": "El plan de salvación es el corazón del mensaje cristiano. Dios, en Su amor, diseñó un camino para rescatar al hombre del pecado y restaurarlo a Su comunión. Billy Graham predicó este mensaje a millones en todo el mundo, con una claridad y sencillez que transformaron vidas.",
+          "introduccion": "El plan de salvación es el corazón del mensaje cristiano. Dios, en Su amor, diseñó un camino para rescatar al hombre del pecado y restaurarlo a Su comunión: un mensaje de claridad y sencillez capaz de transformar vidas en todo el mundo.",
           "secciones": [
             {
               "titulo": "El problema: el pecado separa al hombre de Dios",
@@ -264,7 +264,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Volver al diseño del Creador",
           "versiculo": "Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis — Jeremías 29:11",
           "ministro": "Guillermo Maldonado",
-          "introduccion": "La salvación no es solo salir del pecado; es volver al diseño original de Dios para el hombre. Dios creó al hombre con un propósito, y Cristo vino a restaurar ese propósito. Guillermo Maldonado enseña sobre el Reino de Dios y la restauración de todo lo que el pecado dañó.",
+          "introduccion": "La salvación no es solo salir del pecado; es volver al diseño original de Dios para el hombre. Dios creó al hombre con un propósito, y Cristo vino a restaurar ese propósito y todo lo que el pecado dañó bajo el gobierno de Su Reino.",
           "secciones": [
             {
               "titulo": "El diseño original en el Edén",
@@ -287,7 +287,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Evidencia histórica y arqueológica de la Biblia",
           "versiculo": "Toda la Escritura es inspirada por Dios — 2 Timoteo 3:16",
           "ministro": "Luis Palau",
-          "introduccion": "La fe cristiana no es ciega; se apoya en evidencias. La Biblia ha sido confirmada una y otra vez por la arqueología y la historia. Luis Palau, con su formación rigurosa, mostraba cómo la fe y la razón caminan juntas.",
+          "introduccion": "La fe cristiana no es ciega; se apoya en evidencias. La Biblia ha sido confirmada una y otra vez por la arqueología y la historia, demostrando que la fe y la razón caminan juntas.",
           "secciones": [
             {
               "titulo": "La Biblia como documento histórico",
@@ -310,7 +310,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Los valores que Dios propone para el hombre",
           "versiculo": "Lámpara es a mis pies tu palabra, y lumbrera a mi camino — Salmo 119:105",
           "ministro": "Billy Graham",
-          "introduccion": "La Biblia no es solo un libro religioso; es la revelación de Dios y el manual de vida que Él nos ha dado. Contiene los valores, principios y promesas que Dios propone para el hombre. Billy Graham la llamó 'el mapa que guía al viajero, el faro que guía al marinero, el bastón que sostiene al peregrino'.",
+          "introduccion": "La Biblia no es solo un libro religioso; es la revelación de Dios y el manual de vida que Él nos ha dado. Contiene los valores, principios y promesas que Dios propone para el hombre: es 'el mapa que guía al viajero, el faro que guía al marinero, el bastón que sostiene al peregrino'.",
           "secciones": [
             {
               "titulo": "La Palabra como guía de vida",
@@ -333,7 +333,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Mentalidad fanática vs. equilibrio bíblico de Jesús",
           "versiculo": "Yo soy el camino, y la verdad, y la vida — Juan 14:6",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "Jesús confrontó con fuerza la religión sin vida. El fanatismo religioso aleja a las personas de Dios en lugar de acercarlas. Jesús propuso un equilibrio bíblico: verdad y gracia, justicia y misericordia. Bernardo Stamateas ha enseñado sobre la diferencia entre una espiritualidad sana y el fanatismo que daña.",
+          "introduccion": "Jesús confrontó con fuerza la religión sin vida. El fanatismo religioso aleja a las personas de Dios en lugar de acercarlas. Jesús propuso un equilibrio bíblico: verdad y gracia, justicia y misericordia, marcando la diferencia entre una espiritualidad sana y el fanatismo que daña.",
           "secciones": [
             {
               "titulo": "Religión vs. relación",
@@ -341,7 +341,7 @@ export const CURSO_DATA: Curso = {
             },
             {
               "titulo": "El fanatismo que daña",
-              "contenido": "El fanatismo religioso juzga, excluye, controla y condena. Se enfoca en apariencias, reglas humanas y tradiciones, y descuida lo esencial: la justicia, la misericordia y la fe (Mateo 23:23). El fanatismo aleja a los que buscan a Dios y lastima a los que ya están dentro. Bernardo Stamateas advierte que muchos han abandonado la fe, no por rechazo a Dios, sino por el daño causado por líderes religiosos fanáticos."
+              "contenido": "El fanatismo religioso juzga, excluye, controla y condena. Se enfoca en apariencias, reglas humanas y tradiciones, y descuida lo esencial: la justicia, la misericordia y la fe (Mateo 23:23). El fanatismo aleja a los que buscan a Dios y lastima a los que ya están dentro. La experiencia pastoral advierte que muchos han abandonado la fe, no por rechazo a Dios, sino por el daño causado por líderes religiosos fanáticos."
             },
             {
               "titulo": "El equilibrio de Jesús",
@@ -368,7 +368,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Dios sana el alma herida",
           "versiculo": "Él sana a los quebrantados de corazón, y venda sus heridas — Salmo 147:3",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "La sanidad integral es obra de Dios en todo nuestro ser: espíritu, alma y cuerpo. Bernardo Stamateas, referente en sanidad interior, enseña que las heridas del pasado, los traumas y las heridas emocionales pueden ser sanadas por el poder de Dios.",
+          "introduccion": "La sanidad integral es obra de Dios en todo nuestro ser: espíritu, alma y cuerpo. Las heridas del pasado, los traumas y las heridas emocionales pueden ser verdaderamente sanadas por el poder de Dios.",
           "secciones": [
             {
               "titulo": "¿Qué es la sanidad interior?",
@@ -391,7 +391,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Valuar lo que Dios valora",
           "versiculo": "Porque somos hechura suya, creados en Cristo Jesús — Efesios 2:10",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "La autoestima no es narcisismo; es verse a sí mismo como Dios nos ve. Bernardo Stamateas enseña que una autoestima sana se basa en el valor que Dios nos da, no en la opinión de los hombres.",
+          "introduccion": "La autoestima no es narcisismo; es verse a sí mismo como Dios nos ve. Una autoestima sana se basa en el valor que Dios nos da, no en la opinión de los hombres.",
           "secciones": [
             {
               "titulo": "El valor que Dios nos da",
@@ -437,7 +437,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "El poder de las palabras",
           "versiculo": "La muerte y la vida están en poder de la lengua — Proverbios 18:21",
           "ministro": "Guillermo Maldonado",
-          "introduccion": "Lo que nos decimos a nosotros mismos y lo que decimos a otros tiene poder para edificar o destruir. Guillermo Maldonado enseña sobre el poder de la palabra hablada y la fe que se expresa con la boca.",
+          "introduccion": "Lo que nos decimos a nosotros mismos y lo que decimos a otros tiene poder para edificar o destruir. La Escritura nos instruye sobre el peso de la palabra hablada y la fe que se expresa con la boca.",
           "secciones": [
             {
               "titulo": "El lenguaje interno: cómo te hablas",
@@ -460,7 +460,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Vivir con propósito",
           "versiculo": "El corazón del hombre piensa su camino; mas Jehová endereza sus pasos — Proverbios 16:9",
           "ministro": "Luis Palau",
-          "introduccion": "Dios es un Dios de propósitos y planes. Nos creó con capacidad de soñar, planificar y construir. Luis Palau vivió una vida de metas claras y propósito eterno, demostrando que un cristiano con visión logra mucho para el Reino.",
+          "introduccion": "Dios es un Dios de propósitos y planes. Nos creó con capacidad de soñar, planificar y construir. Una vida de metas claras y propósito eterno demuestra que un cristiano con visión logra mucho para el Reino.",
           "secciones": [
             {
               "titulo": "Soñar con Dios",
@@ -483,7 +483,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Sanar las relaciones rotas",
           "versiculo": "Si es posible, en cuanto dependa de vosotros, estad en paz con todos los hombres — Romanos 12:18",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "Los conflictos son parte de la vida, pero no tienen que destruirnos. La Biblia nos enseña a resolverlos con sabiduría, humildad y amor. Bernardo Stamateas aborda cómo sanar conflictos internos y entre personas.",
+          "introduccion": "Los conflictos son parte de la vida, pero no tienen que destruirnos. La Biblia nos enseña a resolverlos con sabiduría, humildad y amor, sanando tanto los conflictos internos como los que surgen entre personas.",
           "secciones": [
             {
               "titulo": "Conflictos internos",
@@ -506,7 +506,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Cómo enfrentar las crisis de la vida",
           "versiculo": "Todo lo puedo en Cristo que me fortalece — Filipenses 4:13",
           "ministro": "Billy Graham",
-          "introduccion": "La vida trae crisis: pérdidas, enfermedades, fracasos, traiciones. La resiliencia es la capacidad de levantarse y seguir adelante. Billy Graham enfrentó crisis a lo largo de su ministerio y siempre mostró una fe firme y resiliente.",
+          "introduccion": "La vida trae crisis: pérdidas, enfermedades, fracasos, traiciones. La resiliencia es la capacidad de levantarse y seguir adelante con una fe firme que no se rinde ante la adversidad.",
           "secciones": [
             {
               "titulo": "La resiliencia desde la fe",
@@ -529,7 +529,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Aprender para servir mejor",
           "versiculo": "El corazón del entendido adquiere sabiduría — Proverbios 18:15",
           "ministro": "Luis Palau",
-          "introduccion": "Dios nos dio mente para usarla. El desarrollo cultural e intelectual nos abre puertas para aprender, crecer y resolver las problemáticas sociales que enfrentamos. Luis Palau, con su formación intelectual rigurosa, demostró que la fe y el pensamiento profundo van de la mano.",
+          "introduccion": "Dios nos dio mente para usarla. El desarrollo cultural e intelectual nos abre puertas para aprender, crecer y resolver las problemáticas sociales que enfrentamos, demostrando que la fe y el pensamiento profundo van de la mano.",
           "secciones": [
             {
               "titulo": "La mente como don de Dios",
@@ -552,7 +552,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Relacionarse a pesar de las diferencias",
           "versiculo": "Si es posible, en cuanto dependa de vosotros, estad en paz con todos los hombres — Romanos 12:18",
           "ministro": "Dante Gebel",
-          "introduccion": "Dios nos creó para la comunión. Las habilidades sociales nos permiten relacionarnos con los demás, aún a pesar de las diferencias. Dante Gebel, que conecta con audiencias muy diversas, muestra cómo el amor rompe barreras.",
+          "introduccion": "Dios nos creó para la comunión. Las habilidades sociales nos permiten relacionarnos con los demás, aún a pesar de las diferencias, mostrando cómo el amor de Cristo rompe barreras.",
           "secciones": [
             {
               "titulo": "La empatía como base",
@@ -575,7 +575,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Las inteligencias que Dios nos dio",
           "versiculo": "El de entendimiento cuida sus caminos — Proverbios 16:17",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "Dios nos capacitó con diversas inteligencias: intelectual, emocional, social, espiritual. La inteligencia emocional es la capacidad de reconocer, entender y gestionar las emociones propias y ajenas. Bernardo Stamateas enseña cómo una vida emocional sana es clave para el bienestar.",
+          "introduccion": "Dios nos capacitó con diversas inteligencias: intelectual, emocional, social, espiritual. La inteligencia emocional es la capacidad de reconocer, entender y gestionar las emociones propias y ajenas, y una vida emocional sana es clave para el bienestar integral.",
           "secciones": [
             {
               "titulo": "Conocer las emociones",
@@ -633,7 +633,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Los personajes centrales de la Biblia",
           "versiculo": "Acordaos de vuestros guías, que os hablaron la palabra de Dios — Hebreos 13:7",
           "ministro": "Billy Graham",
-          "introduccion": "La Biblia está llena de vidas que nos enseñan. Los patriarcas, los profetas y, sobre todo, Jesús, son modelos de fe, de caídas y de levantamientos. Billy Graham siempre apuntó a Cristo como el centro de toda la Escritura.",
+          "introduccion": "La Biblia está llena de vidas que nos enseñan. Los patriarcas, los profetas y, sobre todo, Jesús, son modelos de fe, de caídas y de levantamientos. Toda la Escritura apunta a Cristo como su centro y cumplimiento.",
           "secciones": [
             {
               "titulo": "Los Patriarcas",
@@ -656,7 +656,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Los fundadores de la Iglesia",
           "versiculo": "Edificados sobre el fundamento de los apóstoles y profetas — Efesios 2:20",
           "ministro": "Guillermo Maldonado",
-          "introduccion": "Jesús eligió a doce apóstoles, los formó y los envió a extender Su Reino. Sus enseñanzas, registradas en el Nuevo Testamento, son el fundamento de la Iglesia. Guillermo Maldonado enseña sobre el ministerio apostólico y la extensión del Reino.",
+          "introduccion": "Jesús eligió a doce apóstoles, los formó y los envió a extender Su Reino. Sus enseñanzas, registradas en el Nuevo Testamento, son el fundamento de la Iglesia y el modelo del ministerio apostólico.",
           "secciones": [
             {
               "titulo": "Los doce apóstoles",
@@ -679,7 +679,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "La victoria final de Cristo",
           "versiculo": "He aquí que viene con las nubes, y todo ojo le verá — Apocalipsis 1:7",
           "ministro": "Armando Alducín",
-          "introduccion": "El Apocalipsis es el último libro de la Biblia y uno de los más misteriosos. Muestra la victoria final de Cristo sobre el mal, el juicio, y la esperanza de los cielos nuevos y la tierra nueva. Armando Alducín ha enseñado sobre los tiempos finales con equilibrio bíblico.",
+          "introduccion": "El Apocalipsis es el último libro de la Biblia y uno de los más profundos. Muestra la victoria final de Cristo sobre el mal, el juicio, y la esperanza de los cielos nuevos y la tierra nueva, invitándonos a estudiar los tiempos finales con equilibrio bíblico.",
           "secciones": [
             {
               "titulo": "El mensaje central del Apocalipsis",
@@ -702,7 +702,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Descubrir y servir el propósito de Dios",
           "versiculo": "A cada uno de nosotros fue dada la gracia conforme a la medida del don de Cristo — Efesios 4:7",
           "ministro": "Guillermo Maldonado",
-          "introduccion": "Dios llama a cada creyente a un ministerio. No todos son pastores o evangelistas, pero todos tienen un servicio que dar al Reino. Guillermo Maldonado enseña sobre el llamado, los dones y los ministerios del Espíritu.",
+          "introduccion": "Dios llama a cada creyente a un ministerio. No todos son pastores o evangelistas, pero todos tienen un servicio que dar al Reino, equipados por el llamado, los dones y los ministerios del Espíritu.",
           "secciones": [
             {
               "titulo": "El llamado general y el específico",
@@ -725,7 +725,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "El liderazgo según el corazón de Dios",
           "versiculo": "No como teniendo señorío sobre los que están a vuestro cuidado, sino siendo ejemplos de la grey — 1 Pedro 5:3",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "El liderazgo bíblico es radicalmente distinto al del mundo. No es dominio, sino servicio. Bernardo Stamateas enseña sobre el liderazgo sano, libre de control y manipulación.",
+          "introduccion": "El liderazgo bíblico es radicalmente distinto al del mundo. No es dominio, sino servicio: un liderazgo sano, libre de control y manipulación.",
           "secciones": [
             {
               "titulo": "El líder como siervo",
@@ -748,7 +748,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Función y estructura de la comunidad de fe",
           "versiculo": "Y sobre esta roca edificaré mi iglesia, y las puertas del Hades no prevalecerán contra ella — Mateo 16:18",
           "ministro": "Dante Gebel",
-          "introduccion": "La Iglesia no es un edificio, es la comunidad de los redimidos. Dios la diseñó como el entorno donde el creyente crece, sana y sirve. Dante Gebel ha mostrado cómo una iglesia viva puede transformar una generación.",
+          "introduccion": "La Iglesia no es un edificio, es la comunidad de los redimidos. Dios la diseñó como el entorno donde el creyente crece, sana y sirve: una iglesia viva capaz de transformar una generación.",
           "secciones": [
             {
               "titulo": "La función de la Iglesia",
@@ -771,7 +771,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Administrar los recursos con sabiduría",
           "versiculo": "Cada uno dé como propuso en su corazón: no con tristeza, ni por necesidad, porque Dios ama al dador alegre — 2 Corintios 9:7",
           "ministro": "Bernardo Stamateas",
-          "introduccion": "La iglesia necesita recursos para cumplir su misión. La Biblia enseña principios claros sobre el dar, la mayordomía y la administración financiera. Bernardo Stamateas aborda la sana relación entre fe y finanzas.",
+          "introduccion": "La iglesia necesita recursos para cumplir su misión. La Biblia enseña principios claros sobre el dar, la mayordomía y la administración financiera, fomentando una sana relación entre fe y finanzas.",
           "secciones": [
             {
               "titulo": "El principio del dar",
@@ -794,7 +794,7 @@ export const CURSO_DATA: Curso = {
           "subtitulo": "Discipulado, células y evangelismo",
           "versiculo": "Id, y haced discípulos a todas las naciones — Mateo 28:19",
           "ministro": "Luis Palau",
-          "introduccion": "La formación cristiana es el corazón de la misión de la Iglesia. El discipulado, las células de hogar y el evangelismo son los tres pilares para formar creyentes maduros y extender el Reino. Luis Palau dedicó su vida al evangelismo y a la formación de nuevos creyentes.",
+          "introduccion": "La formación cristiana es el corazón de la misión de la Iglesia. El discipulado, las células de hogar y el evangelismo son los tres pilares para formar creyentes maduros, acompañar a los nuevos creyentes y extender el Reino.",
           "secciones": [
             {
               "titulo": "El discipulado",

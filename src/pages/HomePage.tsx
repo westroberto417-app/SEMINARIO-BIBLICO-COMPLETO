@@ -20,7 +20,7 @@ import { CURSO_DATA } from '../data/courseData';
 import { RECURSOS_GENERALES, RECURSOS_POR_NIVEL } from '../data/resourcesData';
 
 const AUTHORS_TEXT =
-  'Los pastores Esteban West y Jorgelina González como educadores, consejeros y comunicadores presentan este material de estudio bíblico; desde la experiencia propia y extrayendo información de diferentes expertos y maestros cristianos de renombre (como Armando Alducín, Bernardo Stamateas, Derek Prince, Charles Spurgeon, Billy Graham, Dante Gebel, John MacArthur y otros), han compilado en este curso los temas más fundamentales que todo cristiano comprometido con Dios tendría que saber, como también el abordaje bíblico y psicológico necesario para encarar el tema del servicio a Dios desde una perspectiva de sanidad integral.';
+  'Los pastores Esteban West y Jorgelina González como educadores, consejeros y comunicadores presentan este material de estudio bíblico; desde la experiencia propia y extrayendo información de diferentes expertos, maestros cristianos, diccionarios y comentarios bíblicos de referencia, han compilado en este curso los temas más fundamentales que todo cristiano comprometido con Dios tendría que saber, como también el abordaje bíblico y psicológico necesario para encarar el tema del servicio a Dios desde una perspectiva de sanidad integral.';
 
 const ORIGINAL_FOUR_SECTIONS = [
   {
@@ -132,11 +132,9 @@ export function HomePage() {
                   </strong>{' '}
                   como educadores, consejeros y comunicadores presentan este material
                   de estudio bíblico; desde la experiencia propia y extrayendo
-                  información de diferentes expertos y maestros cristianos de
-                  renombre (como Armando Alducín, Bernardo Stamateas, Derek Prince,
-                  Charles Spurgeon, Billy Graham, Dante Gebel, John MacArthur y
-                  otros), han compilado en este curso los temas más fundamentales que
-                  todo cristiano comprometido con Dios tendría que saber, como
+                  información de diferentes expertos, maestros cristianos,
+                  diccionarios y comentarios bíblicos de referencia, han compilado
+                  en este curso los temas más fundamentales que todo cristiano comprometido con Dios tendría que saber, como
                   también el abordaje bíblico y psicológico necesario para encarar el
                   tema del servicio a Dios desde una perspectiva de sanidad integral.
                 </p>

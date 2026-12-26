@@ -1,7 +1,7 @@
 import { ArrowUpRight, Lightbulb } from 'lucide-react';
 import type { EnriquecimientoLeccion } from '../types/course';
 import { getResourceIcon, getResourceLabel } from '../utils/resourceHelpers';
-import { AudioPlayerButton } from './AudioPlayerButton';
+import { ScriptureText } from '../utils/highlightScripture';
 
 interface LessonEnrichmentProps {
   enriquecimiento: EnriquecimientoLeccion | null;
@@ -25,21 +25,15 @@ export function LessonEnrichment({ enriquecimiento }: LessonEnrichmentProps) {
           <div className="mt-6 divide-y divide-slate-200/75">
             {ejemplos.map((ej, idx) => (
               <div key={idx} className={idx === 0 ? 'pb-6' : 'py-6 last:pb-0'}>
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
-                  <h4 className="heading-sculpted text-xl text-slate-900">
-                    <span className="font-mono text-xs sm:text-sm font-bold text-amber-700 mr-2 tabular-nums">
-                      {String(idx + 1).padStart(2, '0')}.
-                    </span>
-                    {ej.titulo}
-                  </h4>
-                  <AudioPlayerButton
-                    id={`ejemplo-${idx}-${ej.titulo.slice(0, 16)}`}
-                    title={ej.titulo}
-                    text={ej.contenido}
-                    compact
-                  />
-                </div>
-                <p className="prose-elevated">{ej.contenido}</p>
+                <h4 className="heading-sculpted text-xl text-slate-900 mb-2">
+                  <span className="font-mono text-xs sm:text-sm font-bold text-amber-700 mr-2 tabular-nums">
+                    {String(idx + 1).padStart(2, '0')}.
+                  </span>
+                  <ScriptureText text={ej.titulo} />
+                </h4>
+                <p className="prose-elevated">
+                  <ScriptureText text={ej.contenido} />
+                </p>
               </div>
             ))}
           </div>

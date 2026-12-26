@@ -9,8 +9,23 @@ import {
 } from 'react';
 import type { VoiceOption } from '../types/course';
 
-export type SpeechEngine = 'gemini' | 'browser';
+export type SpeechEngine = 'edge' | 'gemini' | 'browser';
+
+export type EdgeVoiceId =
+  | 'es-AR-TomasNeural'
+  | 'es-AR-ElenaNeural'
+  | 'es-MX-JorgeNeural'
+  | 'es-MX-DaliaNeural'
+  | 'es-CO-GonzaloNeural'
+  | 'es-CO-SalomeNeural';
+
 export type GeminiVoiceId = 'Charon' | 'Kore' | 'Zephyr' | 'Fenrir' | 'Puck';
+
+export interface EdgeVoicePreset {
+  id: EdgeVoiceId;
+  label: string;
+  description: string;
+}
 
 export interface GeminiVoicePreset {
   id: GeminiVoiceId;
@@ -18,35 +33,69 @@ export interface GeminiVoicePreset {
   description: string;
 }
 
+export const EDGE_LATIN_VOICES: EdgeVoicePreset[] = [
+  {
+    id: 'es-AR-TomasNeural',
+    label: 'Tomás · Argentina',
+    description: 'Voz masculina natural, cálida y pausada (ilimitada)',
+  },
+  {
+    id: 'es-AR-ElenaNeural',
+    label: 'Elena · Argentina',
+    description: 'Voz femenina clara, serena y expresiva (ilimitada)',
+  },
+  {
+    id: 'es-MX-JorgeNeural',
+    label: 'Jorge · México',
+    description: 'Voz masculina firme y didáctica (ilimitada)',
+  },
+  {
+    id: 'es-MX-DaliaNeural',
+    label: 'Dalia · México',
+    description: 'Voz femenina cálida y amable (ilimitada)',
+  },
+  {
+    id: 'es-CO-GonzaloNeural',
+    label: 'Gonzalo · Colombia',
+    description: 'Voz masculina pastoral y serena (ilimitada)',
+  },
+  {
+    id: 'es-CO-SalomeNeural',
+    label: 'Salomé · Colombia',
+    description: 'Voz femenina dulce y nítida (ilimitada)',
+  },
+];
+
 export const GEMINI_LATIN_VOICES: GeminiVoicePreset[] = [
   {
     id: 'Charon',
     label: 'Mateo · Pastoral',
-    description: 'Voz masculina cálida, profunda y serena (latina)',
+    description: 'Voz masculina cálida y profunda (estudio)',
   },
   {
     id: 'Kore',
     label: 'Sofía · Cálida',
-    description: 'Voz femenina clara, amable y expresiva (latina)',
+    description: 'Voz femenina clara y expresiva (estudio)',
   },
   {
     id: 'Zephyr',
     label: 'Elena · Serena',
-    description: 'Voz femenina suave y reflexiva (latina)',
+    description: 'Voz femenina suave y reflexiva (estudio)',
   },
   {
     id: 'Fenrir',
     label: 'Gabriel · Didáctica',
-    description: 'Voz masculina firme y clara para enseñanza (latina)',
+    description: 'Voz masculina firme para enseñanza (estudio)',
   },
   {
     id: 'Puck',
     label: 'Lucas · Cercana',
-    description: 'Voz masculina ágil y natural (latina)',
+    description: 'Voz masculina ágil y natural (estudio)',
   },
 ];
 
-const STORAGE_ENGINE = 'capacitacion_speech_engine_v3';
+const STORAGE_ENGINE = 'capacitacion_speech_engine_v4';
+const STORAGE_EDGE_VOICE = 'capacitacion_edge_voice_v1';
 const STORAGE_GEMINI_VOICE = 'capacitacion_gemini_voice_v3';
 const STORAGE_BROWSER_VOICE = 'capacitacion_speech_voice_name_v2';
 const STORAGE_RATE = 'capacitacion_speech_rate_v2';
@@ -61,6 +110,8 @@ interface SpeechContextValue {
   isSupported: boolean;
   engine: SpeechEngine;
   setEngine: (engine: SpeechEngine) => void;
+  edgeVoice: EdgeVoiceId;
+  setEdgeVoice: (voice: EdgeVoiceId) => void;
   geminiVoice: GeminiVoiceId;
   setGeminiVoice: (voice: GeminiVoiceId) => void;
   isLoading: boolean;
@@ -80,6 +131,12 @@ interface SpeechContextValue {
     title?: string,
     mode?: 'default' | 'scripture'
   ) => void;
+  speakAutoNatural: (
+    text: string,
+    id: string,
+    title?: string,
+    mode?: 'default' | 'scripture'
+  ) => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
@@ -87,20 +144,111 @@ interface SpeechContextValue {
 
 const SpeechContext = createContext<SpeechContextValue | undefined>(undefined);
 
+const NUMBERED_BIBLE_BOOKS =
+  'Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan';
+
 function normalizeSpeechText(input: string): string {
-  return input
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/\bCap\.\s*(\d+)/gi, 'Capítulo $1')
-    .replace(/\bv\.\s*(\d+)/gi, 'versículo $1')
-    .replace(/\bvv\.\s*(\d+)/gi, 'versículos $1')
-    .replace(/\bej\.\s*/gi, 'por ejemplo, ')
-    .replace(/\betc\./gi, 'etcétera.')
-    .replace(/\bpág\.\s*/gi, 'página ')
-    .replace(/[*_~`#>[\]]/g, ' ')
-    .replace(/[—–]/g, ', ')
-    .replace(/;\s*/g, ', ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    input
+      .replace(/https?:\/\/\S+/g, '')
+      // Approximate numbers like "~3 años"
+      .replace(/~\s*(\d+)/g, 'aproximadamente $1')
+      // Double numbered book ranges like "1–2 Timoteo" or "1-2 Reyes"
+      .replace(
+        new RegExp(`\\b1\\s*[–-]\\s*2\\s+(${NUMBERED_BIBLE_BOOKS})\\b`, 'gi'),
+        'Primera y Segunda de $1'
+      )
+      // Single numbered books like "1 Juan", "2 Corintios", "3 Juan"
+      .replace(
+        new RegExp(`\\b1\\s+(${NUMBERED_BIBLE_BOOKS})\\b`, 'gi'),
+        'Primera de $1'
+      )
+      .replace(
+        new RegExp(`\\b2\\s+(${NUMBERED_BIBLE_BOOKS})\\b`, 'gi'),
+        'Segunda de $1'
+      )
+      .replace(
+        new RegExp(`\\b3\\s+(${NUMBERED_BIBLE_BOOKS})\\b`, 'gi'),
+        'Tercera de $1'
+      )
+      // Biblical chapter:verse with range + extra verse, e.g. "12:8-10, 28"
+      .replace(
+        /\b(\d{1,3}):(\d{1,3})\s*[–-]\s*(\d{1,3})\s*,\s*(\d{1,3})\b/g,
+        '$1, versículos $2 al $3 y $4'
+      )
+      // Biblical chapter:verse with comma-separated verses, e.g. "1:1, 14" or "24:27, 44"
+      .replace(
+        /\b(\d{1,3}):(\d{1,3})\s*,\s*(\d{1,3})\b/g,
+        '$1, versículos $2 y $3'
+      )
+      // Biblical chapter:verse with range, e.g. "2:15-17" or "12:1–3"
+      .replace(
+        /\b(\d{1,3}):(\d{1,3})\s*[–-]\s*(\d{1,3})\b/g,
+        '$1, versículos $2 al $3'
+      )
+      // Bare parenthetical single reference like "(1:1)"
+      .replace(
+        /\((\d{1,3}):(\d{1,3})\)/g,
+        '(capítulo $1, versículo $2)'
+      )
+      // Standard chapter:verse, e.g. "Mateo 5:4" -> "Mateo 5, versículo 4"
+      .replace(/\b(\d{1,3}):(\d{1,3})\b/g, '$1, versículo $2')
+      // Abbreviations with verse ranges like "vv. 11-12"
+      .replace(/\bvv\.\s*(\d+)\s*[–-]\s*(\d+)/gi, 'versículos $1 al $2')
+      .replace(/\bvv\.\s*(\d+)/gi, 'versículos $1')
+      .replace(/\bv\.\s*(\d+)/gi, 'versículo $1')
+      .replace(/\bcap\.\s*(\d+)/gi, 'capítulo $1')
+      // Numeric ranges with en-dash or hyphen like "Génesis 12–50" or "2000–1700"
+      .replace(/\b(\d{1,4})\s*[–-]\s*(\d{1,4})\b/g, '$1 al $2')
+      // Clean secondary abbreviations
+      .replace(/\bej\.\s*/gi, 'por ejemplo, ')
+      .replace(/\betc\./gi, 'etcétera.')
+      .replace(/\bpág\.\s*/gi, 'página ')
+      .replace(/\ba\.\s*C\./g, 'antes de Cristo')
+      .replace(/\bd\.\s*C\./g, 'después de Cristo')
+      .replace(/[*_~`#>[\]]/g, ' ')
+      .replace(/[—–]/g, ', ')
+      .replace(/;\s*/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
+
+function splitSpeechChunks(text: string, maxLen: number): string[] {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLen) return [cleaned];
+  const sentences = cleaned.split(/(?<=[.!?…])\s+/);
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const s of sentences) {
+    if (s.length > maxLen) {
+      if (current) {
+        chunks.push(current.trim());
+        current = '';
+      }
+      const clauses = s.split(/(?<=,)\s+/);
+      let part = '';
+      for (const c of clauses) {
+        if ((part + ' ' + c).trim().length > maxLen && part) {
+          chunks.push(part.trim());
+          part = c;
+        } else {
+          part = part ? `${part} ${c}` : c;
+        }
+      }
+      if (part.trim()) chunks.push(part.trim());
+      continue;
+    }
+    if ((current + ' ' + s).trim().length > maxLen && current) {
+      chunks.push(current.trim());
+      current = s;
+    } else {
+      current = current ? `${current} ${s}` : s;
+    }
+  }
+  if (current.trim()) chunks.push(current.trim());
+  return chunks;
 }
 
 const LATIN_NATURAL_NAMES = [
@@ -163,12 +311,26 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   const [engine, setEngineState] = useState<SpeechEngine>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_ENGINE);
-      if (saved === 'gemini' || saved === 'browser') return saved;
+      if (saved === 'edge' || saved === 'gemini' || saved === 'browser') {
+        return saved;
+      }
     } catch {
       // ignore
     }
-    return 'gemini';
+    // Default to Microsoft Edge Neural (free, unlimited, works on all browsers)
+    return 'edge';
   });
+
+  const [edgeVoice, setEdgeVoiceState] = useState<EdgeVoiceId>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_EDGE_VOICE) as EdgeVoiceId | null;
+      if (saved && EDGE_LATIN_VOICES.some((v) => v.id === saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return 'es-AR-TomasNeural';
+  });
+
   const [geminiVoice, setGeminiVoiceState] = useState<GeminiVoiceId>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_GEMINI_VOICE) as GeminiVoiceId | null;
@@ -205,10 +367,14 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     return 0.96;
   });
 
+  const rateRef = useRef(rate);
+  rateRef.current = rate;
+
   const totalCharsRef = useRef(1);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const activeModeRef = useRef<SpeechEngine | null>(null);
+  const playbackTokenRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const blobCacheRef = useRef<Map<string, string>>(new Map());
   const statusTimerRef = useRef<number | null>(null);
@@ -216,13 +382,22 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   const showTransientStatus = useCallback((msg: string) => {
     setStatusMessage(msg);
     if (statusTimerRef.current) window.clearTimeout(statusTimerRef.current);
-    statusTimerRef.current = window.setTimeout(() => setStatusMessage(null), 4500);
+    statusTimerRef.current = window.setTimeout(() => setStatusMessage(null), 5000);
   }, []);
 
   const setEngine = useCallback((next: SpeechEngine) => {
     setEngineState(next);
     try {
       localStorage.setItem(STORAGE_ENGINE, next);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setEdgeVoice = useCallback((next: EdgeVoiceId) => {
+    setEdgeVoiceState(next);
+    try {
+      localStorage.setItem(STORAGE_EDGE_VOICE, next);
     } catch {
       // ignore
     }
@@ -239,6 +414,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
 
   const setRate = useCallback((nextRate: number) => {
     setRateState(nextRate);
+    rateRef.current = nextRate;
     if (audioElRef.current) {
       audioElRef.current.playbackRate = nextRate;
     }
@@ -316,10 +492,19 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         else if (name.includes('enhanced') || name.includes('premium')) priority += 420;
         else if (name.includes('google')) priority += 380;
 
-        // Strongly prioritize Latin American Spanish over Peninsular Spanish
-        if (lang === 'es-ar' || name.includes('argentina') || name.includes('elena') || name.includes('tomas')) {
+        if (
+          lang === 'es-ar' ||
+          name.includes('argentina') ||
+          name.includes('elena') ||
+          name.includes('tomas')
+        ) {
           priority += 320;
-        } else if (lang === 'es-mx' || lang === 'es-419' || lang === 'es-co' || name.includes('latino')) {
+        } else if (
+          lang === 'es-mx' ||
+          lang === 'es-419' ||
+          lang === 'es-co' ||
+          name.includes('latino')
+        ) {
           priority += 290;
         } else if (isLatinLocale) {
           priority += 250;
@@ -379,6 +564,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
     return () => {
+      playbackTokenRef.current += 1;
       if ('speechSynthesis' in window) {
         window.speechSynthesis.onvoiceschanged = null;
         window.speechSynthesis.cancel();
@@ -397,6 +583,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   }, [loadVoices]);
 
   const stop = useCallback(() => {
+    playbackTokenRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
@@ -418,7 +605,10 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const pause = useCallback(() => {
-    if (activeModeRef.current === 'gemini' && audioElRef.current) {
+    if (
+      (activeModeRef.current === 'edge' || activeModeRef.current === 'gemini') &&
+      audioElRef.current
+    ) {
       audioElRef.current.pause();
       setIsPaused(true);
       setIsPlaying(false);
@@ -432,7 +622,10 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resume = useCallback(() => {
-    if (activeModeRef.current === 'gemini' && audioElRef.current) {
+    if (
+      (activeModeRef.current === 'edge' || activeModeRef.current === 'gemini') &&
+      audioElRef.current
+    ) {
       void audioElRef.current.play();
       setIsPaused(false);
       setIsPlaying(true);
@@ -454,108 +647,103 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         return;
       }
       window.speechSynthesis.cancel();
+      const myToken = playbackTokenRef.current;
       activeModeRef.current = 'browser';
+
+      const chunks = splitSpeechChunks(fullText, 280);
       totalCharsRef.current = Math.max(fullText.length, 1);
+      let spokenCharsBeforeChunk = 0;
 
-      const utterance = new SpeechSynthesisUtterance(fullText);
-      utteranceRef.current = utterance;
-
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-        utterance.lang = selectedVoice.lang;
-      } else {
-        utterance.lang = 'es-419';
-      }
-
-      utterance.rate = rate;
-      utterance.pitch = 0.98;
-
-      utterance.onstart = () => {
-        setIsLoading(false);
-        setIsPlaying(true);
-        setIsPaused(false);
-        setCurrentId(id);
-        setProgress(0);
-      };
-
-      utterance.onboundary = (event) => {
-        if (event.charIndex !== undefined && totalCharsRef.current > 0) {
-          const pct = Math.min(
-            100,
-            Math.round((event.charIndex / totalCharsRef.current) * 100)
-          );
-          setProgress(pct);
+      const speakChunkAt = (chunkIdx: number) => {
+        if (playbackTokenRef.current !== myToken || activeModeRef.current !== 'browser') {
+          return;
         }
-      };
+        if (chunkIdx >= chunks.length) {
+          activeModeRef.current = null;
+          setIsPlaying(false);
+          setIsPaused(false);
+          setCurrentId(null);
+          setProgress(100);
+          return;
+        }
 
-      utterance.onend = () => {
-        activeModeRef.current = null;
-        setIsPlaying(false);
-        setIsPaused(false);
-        setCurrentId(null);
-        setProgress(100);
-      };
+        const chunk = chunks[chunkIdx];
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utteranceRef.current = utterance;
 
-      utterance.onerror = () => {
-        activeModeRef.current = null;
-        setIsLoading(false);
-        setIsPlaying(false);
-        setIsPaused(false);
-        setCurrentId(null);
-      };
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+          utterance.lang = selectedVoice.lang;
+        } else {
+          utterance.lang = 'es-419';
+        }
 
-      window.speechSynthesis.speak(utterance);
-    },
-    [selectedVoice, rate, showTransientStatus]
-  );
+        utterance.rate = rateRef.current;
+        utterance.pitch = 0.98;
 
-  const playBlobUrl = useCallback(
-    (blobUrl: string, id: string) => {
-      const audio = new Audio(blobUrl);
-      audio.playbackRate = rate;
-      audioElRef.current = audio;
-      activeModeRef.current = 'gemini';
+        utterance.onstart = () => {
+          if (chunkIdx === 0 && playbackTokenRef.current === myToken) {
+            setIsLoading(false);
+            setIsPlaying(true);
+            setIsPaused(false);
+            setCurrentId(id);
+            setProgress(0);
+          }
+        };
 
-      audio.onplay = () => {
-        setIsLoading(false);
-        setIsPlaying(true);
-        setIsPaused(false);
-        setCurrentId(id);
-      };
+        utterance.onboundary = (event) => {
+          if (
+            playbackTokenRef.current === myToken &&
+            event.charIndex !== undefined &&
+            totalCharsRef.current > 0
+          ) {
+            const pct = Math.min(
+              99,
+              Math.round(
+                ((spokenCharsBeforeChunk + event.charIndex) /
+                  totalCharsRef.current) *
+                  100
+              )
+            );
+            setProgress(pct);
+          }
+        };
 
-      audio.ontimeupdate = () => {
-        if (audio.duration && Number.isFinite(audio.duration) && audio.duration > 0) {
+        utterance.onend = () => {
+          if (playbackTokenRef.current !== myToken || activeModeRef.current !== 'browser') {
+            return;
+          }
+          spokenCharsBeforeChunk += chunk.length + 1;
           setProgress(
-            Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))
+            Math.min(
+              100,
+              Math.round((spokenCharsBeforeChunk / totalCharsRef.current) * 100)
+            )
           );
-        }
+          speakChunkAt(chunkIdx + 1);
+        };
+
+        utterance.onerror = (evt) => {
+          if (evt.error === 'canceled' || evt.error === 'interrupted') return;
+          if (playbackTokenRef.current !== myToken) return;
+          activeModeRef.current = null;
+          setIsLoading(false);
+          setIsPlaying(false);
+          setIsPaused(false);
+          setCurrentId(null);
+        };
+
+        window.speechSynthesis.speak(utterance);
       };
 
-      audio.onended = () => {
-        activeModeRef.current = null;
-        audioElRef.current = null;
-        setIsPlaying(false);
-        setIsPaused(false);
-        setCurrentId(null);
-        setProgress(100);
-      };
-
-      audio.onerror = () => {
-        activeModeRef.current = null;
-        audioElRef.current = null;
-        setIsLoading(false);
-        setIsPlaying(false);
-        setIsPaused(false);
-        setCurrentId(null);
-      };
-
-      void audio.play().catch(() => {
-        setIsLoading(false);
-        setIsPlaying(false);
-        setCurrentId(null);
-      });
+      setIsLoading(false);
+      setIsPlaying(true);
+      setIsPaused(false);
+      setCurrentId(id);
+      setProgress(0);
+      speakChunkAt(0);
     },
-    [rate]
+    [selectedVoice, showTransientStatus]
   );
 
   const speak = useCallback(
@@ -567,7 +755,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     ) => {
       if (currentId === id) {
         if (isLoading) {
-          stop();
+          // Do not cancel playback on impatient second tap; let first fetch finish
           return;
         }
         if (isPlaying) {
@@ -581,29 +769,41 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       }
 
       stop();
+      const myToken = playbackTokenRef.current;
       const cleaned = normalizeSpeechText(text);
-      const fullText = title ? `${title}. ... ${cleaned}` : cleaned;
+      const cleanedTitle = title ? normalizeSpeechText(title) : '';
+      const fullText = cleanedTitle ? `${cleanedTitle}. ... ${cleaned}` : cleaned;
 
       const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
       if (engine === 'browser' || isOffline) {
-        if (isOffline && engine === 'gemini') {
+        if (isOffline && engine !== 'browser') {
           showTransientStatus('Sin conexión · Usando voz latina local.');
         }
         speakWithBrowser(fullText, id);
         return;
       }
 
-      const cacheKey = `${geminiVoice}::${mode}::${id}::${fullText.length}`;
-      const cachedUrl = blobCacheRef.current.get(cacheKey);
-      if (cachedUrl) {
-        setCurrentId(id);
-        setProgress(0);
-        playBlobUrl(cachedUrl, id);
-        return;
-      }
+      // Synchronously unlock a reusable HTMLAudioElement inside the user tap gesture
+      // so mobile Chrome/Safari allows audio.play() after the async fetch resolves.
+      const unlockedAudio = new Audio();
+      unlockedAudio.preload = 'auto';
+      unlockedAudio.src =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      unlockedAudio.volume = 0;
+      void unlockedAudio
+        .play()
+        .then(() => {
+          unlockedAudio.pause();
+          unlockedAudio.volume = 1;
+        })
+        .catch(() => {
+          unlockedAudio.volume = 1;
+        });
+      audioElRef.current = unlockedAudio;
 
       const controller = new AbortController();
       abortRef.current = controller;
+      activeModeRef.current = engine;
       setCurrentId(id);
       setIsLoading(true);
       setIsPlaying(false);
@@ -613,43 +813,169 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       const style =
         mode === 'scripture' ? SCRIPTURE_LATIN_STYLE : DEFAULT_LATIN_STYLE;
 
-      void fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: fullText,
-          voiceName: geminiVoice,
-          style,
-        }),
-        signal: controller.signal,
-      })
-        .then(async (res) => {
-          if (!res.ok) {
-            let errMsg = 'Voz HD no disponible, usando voz latina local.';
-            try {
-              const data = (await res.json()) as { error?: string };
-              if (data?.error) errMsg = data.error;
-            } catch {
-              // ignore non-json error
-            }
-            throw new Error(errMsg);
-          }
-          const blob = await res.blob();
-          if (controller.signal.aborted) return;
-          const url = URL.createObjectURL(blob);
-          blobCacheRef.current.set(cacheKey, url);
-          playBlobUrl(url, id);
+      // Stream-like chunked playback for long full lessons so audio starts in ~1-2 seconds
+      const chunkSize = engine === 'edge' ? 1800 : 3800;
+      const chunks = splitSpeechChunks(fullText, chunkSize);
+      const totalChars = Math.max(
+        chunks.reduce((acc, c) => acc + c.length, 0),
+        1
+      );
+      const prefetched = new Map<number, Promise<string | null>>();
+      let notifiedFallbackProvider = false;
+
+      const fetchChunkUrl = (chunkIdx: number): Promise<string | null> => {
+        if (chunkIdx >= chunks.length) return Promise.resolve(null);
+        const existing = prefetched.get(chunkIdx);
+        if (existing) return existing;
+
+        const chunkText = chunks[chunkIdx];
+        const voiceKey = engine === 'edge' ? edgeVoice : geminiVoice;
+        const cacheKey = `${engine}::${voiceKey}::${mode}::${id}::${chunkIdx}::${chunkText.length}`;
+        const cachedUrl = blobCacheRef.current.get(cacheKey);
+        if (cachedUrl) {
+          const p = Promise.resolve(cachedUrl);
+          prefetched.set(chunkIdx, p);
+          return p;
+        }
+
+        const promise = fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: engine,
+            text: chunkText,
+            edgeVoice,
+            voiceName: geminiVoice,
+            style,
+          }),
+          signal: controller.signal,
         })
-        .catch((err: unknown) => {
-          if (controller.signal.aborted) return;
+          .then(async (res) => {
+            const contentType = res.headers.get('content-type') || '';
+            const usedProvider = res.headers.get('x-tts-provider') || engine;
+            if (!res.ok || contentType.includes('application/json')) {
+              return null;
+            }
+            if (
+              !notifiedFallbackProvider &&
+              usedProvider === 'edge-fallback' &&
+              engine === 'gemini'
+            ) {
+              notifiedFallbackProvider = true;
+              showTransientStatus(
+                'Cuota diaria de Gemini completa · Continuando con voz neural gratuita de Microsoft Edge.'
+              );
+            }
+            const blob = await res.blob();
+            if (controller.signal.aborted || playbackTokenRef.current !== myToken) {
+              return null;
+            }
+            const url = URL.createObjectURL(blob);
+            blobCacheRef.current.set(cacheKey, url);
+            return url;
+          })
+          .catch(() => null);
+
+        prefetched.set(chunkIdx, promise);
+        return promise;
+      };
+
+      const playChunkAt = async (chunkIdx: number, charsBefore: number) => {
+        if (playbackTokenRef.current !== myToken || controller.signal.aborted) {
+          return;
+        }
+        if (chunkIdx >= chunks.length) {
+          activeModeRef.current = null;
+          audioElRef.current = null;
           setIsLoading(false);
-          const msg =
-            err instanceof Error
-              ? err.message
-              : 'Usando voz latina local del navegador.';
-          showTransientStatus(msg);
-          speakWithBrowser(fullText, id);
+          setIsPlaying(false);
+          setIsPaused(false);
+          setCurrentId(null);
+          setProgress(100);
+          return;
+        }
+
+        if (chunkIdx === 0) setIsLoading(true);
+        const url = await fetchChunkUrl(chunkIdx);
+
+        if (playbackTokenRef.current !== myToken || controller.signal.aborted) {
+          return;
+        }
+
+        if (!url) {
+          // Graceful fallback to local browser voice for remaining text
+          const remainingText = chunks.slice(chunkIdx).join(' ');
+          showTransientStatus(
+            'Voz en línea no disponible · Continuando con la voz latina del navegador.'
+          );
+          speakWithBrowser(remainingText, id);
+          return;
+        }
+
+        // Prefetch next chunk in the background while current chunk plays
+        if (chunkIdx + 1 < chunks.length) {
+          void fetchChunkUrl(chunkIdx + 1);
+        }
+
+        const chunkLen = chunks[chunkIdx].length;
+        const audio = unlockedAudio;
+        audio.pause();
+        audio.onplay = null;
+        audio.ontimeupdate = null;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.src = url;
+        audio.volume = 1;
+        audio.playbackRate = rateRef.current;
+        audioElRef.current = audio;
+
+        audio.onplay = () => {
+          if (playbackTokenRef.current !== myToken) return;
+          setIsLoading(false);
+          setIsPlaying(true);
+          setIsPaused(false);
+          setCurrentId(id);
+        };
+
+        audio.ontimeupdate = () => {
+          if (
+            playbackTokenRef.current === myToken &&
+            audio.duration &&
+            Number.isFinite(audio.duration) &&
+            audio.duration > 0
+          ) {
+            const frac = audio.currentTime / audio.duration;
+            const overall = Math.min(
+              99,
+              Math.round(((charsBefore + chunkLen * frac) / totalChars) * 100)
+            );
+            setProgress(overall);
+          }
+        };
+
+        audio.onended = () => {
+          if (playbackTokenRef.current !== myToken) return;
+          void playChunkAt(chunkIdx + 1, charsBefore + chunkLen);
+        };
+
+        audio.onerror = () => {
+          if (playbackTokenRef.current !== myToken) return;
+          const remainingText = chunks.slice(chunkIdx).join(' ');
+          speakWithBrowser(remainingText, id);
+        };
+
+        void audio.play().catch(() => {
+          if (playbackTokenRef.current !== myToken) return;
+          // If browser blocks async audio.play(), immediately fall back to local natural voice
+          const remainingText = chunks.slice(chunkIdx).join(' ');
+          showTransientStatus(
+            'Audio en línea bloqueado por el navegador · Reproduciendo con voz natural local.'
+          );
+          speakWithBrowser(remainingText, id);
         });
+      };
+
+      void playChunkAt(0, 0);
     },
     [
       currentId,
@@ -657,13 +983,159 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       isPlaying,
       isPaused,
       engine,
+      edgeVoice,
       geminiVoice,
       stop,
       pause,
       resume,
-      playBlobUrl,
       speakWithBrowser,
       showTransientStatus,
+    ]
+  );
+
+  const speakAutoNatural = useCallback(
+    (
+      text: string,
+      id: string,
+      title?: string,
+      _mode: 'default' | 'scripture' = 'default'
+    ) => {
+      stop();
+      const cleaned = normalizeSpeechText(text);
+      const cleanedTitle = title ? normalizeSpeechText(title) : '';
+      const fullText = cleanedTitle ? `${cleanedTitle}. ... ${cleaned}` : cleaned;
+
+      // Always pick the highest-priority natural local voice right inside the tap gesture
+      // if already struggling with online audio or offline; otherwise use instant Edge Neural.
+      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+      if (isOffline || engine === 'edge') {
+        const bestLocal =
+          voices.find((v) => v.isNatural && v.priority > 0) ||
+          voices.find((v) => v.priority > 0) ||
+          voices[0];
+        if (bestLocal) {
+          setSelectedVoice(bestLocal.voice);
+        }
+        setEngine('browser');
+        showTransientStatus(
+          bestLocal
+            ? `Voz natural activada automáticamente (${bestLocal.label}).`
+            : 'Voz natural local activada automáticamente.'
+        );
+        speakWithBrowser(fullText, id);
+        return;
+      }
+
+      setEngine('edge');
+      setEdgeVoice('es-AR-TomasNeural');
+      showTransientStatus(
+        'Voz natural Microsoft Edge (Tomás · Argentina) activada automáticamente.'
+      );
+      // Speak immediately with local natural voice if offline, or kick off unlocked Edge audio
+      const myToken = playbackTokenRef.current;
+      const unlockedAudio = new Audio();
+      unlockedAudio.src =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      unlockedAudio.volume = 0;
+      void unlockedAudio
+        .play()
+        .then(() => {
+          unlockedAudio.pause();
+          unlockedAudio.volume = 1;
+        })
+        .catch(() => {
+          unlockedAudio.volume = 1;
+        });
+      audioElRef.current = unlockedAudio;
+      activeModeRef.current = 'edge';
+      setCurrentId(id);
+      setIsLoading(true);
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const chunks = splitSpeechChunks(fullText, 1800);
+      const totalChars = Math.max(
+        chunks.reduce((acc, c) => acc + c.length, 0),
+        1
+      );
+
+      const playAutoChunk = async (idx: number, charsBefore: number) => {
+        if (playbackTokenRef.current !== myToken || controller.signal.aborted) return;
+        if (idx >= chunks.length) {
+          activeModeRef.current = null;
+          setIsLoading(false);
+          setIsPlaying(false);
+          setIsPaused(false);
+          setCurrentId(null);
+          setProgress(100);
+          return;
+        }
+        try {
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              provider: 'edge',
+              edgeVoice: 'es-AR-TomasNeural',
+              text: chunks[idx],
+            }),
+            signal: controller.signal,
+          });
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || ct.includes('application/json')) throw new Error('fallback');
+          const blob = await res.blob();
+          if (playbackTokenRef.current !== myToken || controller.signal.aborted) return;
+          const url = URL.createObjectURL(blob);
+          unlockedAudio.src = url;
+          unlockedAudio.volume = 1;
+          unlockedAudio.playbackRate = rateRef.current;
+          unlockedAudio.onplay = () => {
+            if (playbackTokenRef.current !== myToken) return;
+            setIsLoading(false);
+            setIsPlaying(true);
+            setIsPaused(false);
+            setCurrentId(id);
+          };
+          unlockedAudio.ontimeupdate = () => {
+            if (
+              playbackTokenRef.current === myToken &&
+              unlockedAudio.duration > 0 &&
+              Number.isFinite(unlockedAudio.duration)
+            ) {
+              const frac = unlockedAudio.currentTime / unlockedAudio.duration;
+              setProgress(
+                Math.min(
+                  99,
+                  Math.round(
+                    ((charsBefore + chunks[idx].length * frac) / totalChars) * 100
+                  )
+                )
+              );
+            }
+          };
+          unlockedAudio.onended = () => {
+            URL.revokeObjectURL(url);
+            if (playbackTokenRef.current !== myToken) return;
+            void playAutoChunk(idx + 1, charsBefore + chunks[idx].length);
+          };
+          await unlockedAudio.play();
+        } catch {
+          if (playbackTokenRef.current !== myToken || controller.signal.aborted) return;
+          speakWithBrowser(chunks.slice(idx).join(' '), id);
+        }
+      };
+
+      void playAutoChunk(0, 0);
+    },
+    [
+      stop,
+      engine,
+      voices,
+      setEngine,
+      setEdgeVoice,
+      setSelectedVoice,
+      showTransientStatus,
+      speakWithBrowser,
     ]
   );
 
@@ -673,6 +1145,8 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         isSupported: true,
         engine,
         setEngine,
+        edgeVoice,
+        setEdgeVoice,
         geminiVoice,
         setGeminiVoice,
         isLoading,
@@ -687,6 +1161,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         rate,
         setRate,
         speak,
+        speakAutoNatural,
         pause,
         resume,
         stop,

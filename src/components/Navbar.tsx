@@ -44,7 +44,9 @@ export function Navbar() {
           {/* Zone 1: Brand mark with original dark-slate book icon */}
           <Link
             to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
+            title="Ir al inicio / volver arriba"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400 shadow-sm transition-transform group-hover:scale-105">
               <BookOpen className="h-4.5 w-4.5" />

@@ -4,17 +4,29 @@ import {
   BookMarked,
   CheckCircle2,
   Circle,
+  Loader2,
   MessageSquareHeart,
+  Pause,
+  Play,
+  Square,
   StickyNote,
+  Volume2,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AudioPlayerButton } from '../components/AudioPlayerButton';
+import { LessonBiblicalDepth } from '../components/LessonBiblicalDepth';
 import { LessonEnrichment } from '../components/LessonEnrichment';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
+import { PROFUNDIZACION_BIBLICA } from '../data/biblicalCommentaryData';
 import { CURSO_DATA } from '../data/courseData';
 import { ENRIQUECIMIENTO_LECCIONES } from '../data/enrichmentData';
+import {
+  buildFullSectionAudioText,
+  getSectionExpansion,
+} from '../data/expansions';
+import { ScriptureText } from '../utils/highlightScripture';
 import { getLevelTheme } from '../utils/levelThemes';
 
 export function LessonPage() {
@@ -30,7 +42,16 @@ export function LessonPage() {
     notas,
     guardarNota,
   } = useProgress();
-  const { stop } = useSpeech();
+  const {
+    stop,
+    pause,
+    resume,
+    currentId,
+    isLoading,
+    isPlaying,
+    isPaused,
+    progress,
+  } = useSpeech();
 
   useEffect(() => {
     if (nivel && leccion) {
@@ -53,16 +74,44 @@ export function LessonPage() {
   const nextLesson =
     currentIndex < lecciones.length - 1 ? lecciones[currentIndex + 1] : null;
   const enriquecimiento = ENRIQUECIMIENTO_LECCIONES[leccion.id] || null;
+  const profundizacion = PROFUNDIZACION_BIBLICA[leccion.id] || null;
   const noteValue = notas[leccion.id] || '';
 
-  const fullLessonAudioText = [
-    `Versículo clave: ${leccion.versiculo}.`,
+  const fullAudioId = `full-${leccion.id}`;
+  const isLessonAudioActive = currentId === fullAudioId;
+
+  const fullLessonAudioParts: string[] = [
+    `${leccion.subtitulo}.`,
+    `Texto bíblico clave: ${leccion.versiculo}.`,
     `Introducción: ${leccion.introduccion}`,
-    ...leccion.secciones.map(
-      (sec, i) => `Punto ${i + 1}: ${sec.titulo}. ${sec.contenido}`
-    ),
-    `Reflexión personal: ${leccion.reflexion}`,
-  ].join(' ... ');
+    ...leccion.secciones.map((sec, i) => {
+      const exp = getSectionExpansion(leccion.id, i);
+      return `Punto ${i + 1}: ${sec.titulo}. ${buildFullSectionAudioText(sec.contenido, exp)}`;
+    }),
+    `Reflexión y aplicación personal: ${leccion.reflexion}`,
+  ];
+
+  if (profundizacion) {
+    fullLessonAudioParts.push(
+      'Diccionario bíblico de la lección.',
+      ...profundizacion.glosario.map(
+        (g) =>
+          `${g.termino}. ${g.raizOriginal ? `${g.raizOriginal}. ` : ''}${g.definicion}`
+      ),
+      `Comentario bíblico: ${profundizacion.comentario.titulo}. ${profundizacion.comentario.contexto} Claridad doctrinal y práctica: ${profundizacion.comentario.aplicacionDoctrinal}`
+    );
+  }
+
+  if (enriquecimiento?.ejemplos && enriquecimiento.ejemplos.length > 0) {
+    fullLessonAudioParts.push(
+      'Ejemplos prácticos y aplicaciones.',
+      ...enriquecimiento.ejemplos.map(
+        (ej, i) => `Ejemplo ${i + 1}: ${ej.titulo}. ${ej.contenido}`
+      )
+    );
+  }
+
+  const fullLessonAudioText = fullLessonAudioParts.join(' ... ');
 
   return (
     <div className="min-h-screen">
@@ -85,8 +134,7 @@ export function LessonPage() {
           </Link>
 
           <p className="text-xs sm:text-sm font-semibold text-amber-300 tabular-nums">
-            Nivel 0{nivel.id} · Lección {currentIndex + 1} de {lecciones.length} ·{' '}
-            {leccion.ministro}
+            Nivel 0{nivel.id} · Lección {currentIndex + 1} de {lecciones.length}
           </p>
 
           <h1 className="heading-sculpted-dark mt-2.5 text-3xl sm:text-5xl leading-[1.08] text-white">
@@ -98,14 +146,18 @@ export function LessonPage() {
           </p>
 
           <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-slate-300">Audio continuo:</span>
+            <div className="flex flex-wrap items-center gap-3">
               <AudioPlayerButton
-                id={`full-${leccion.id}`}
-                title={`Lección completa: ${leccion.titulo}`}
+                id={fullAudioId}
+                title={`Nivel ${nivel.id}, Lección ${currentIndex + 1}: ${leccion.titulo}`}
                 text={fullLessonAudioText}
+                label="Escuchar lección completa"
                 variant="dark"
+                align="left"
               />
+              <span className="text-[11px] text-slate-300/90">
+                Lee todo el estudio de principio a fin
+              </span>
             </div>
 
             {completed && (
@@ -127,28 +179,22 @@ export function LessonPage() {
           const verseRef = parts.length > 1 ? parts.slice(1).join(' — ').trim() : null;
           return (
             <blockquote className="card-3d-amber relative overflow-hidden rounded-3xl p-6 sm:p-9">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
                 <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-amber-900">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-200/80 text-amber-900 shadow-2xs">
                     <BookMarked className="h-4 w-4" />
                   </span>
                   <span>Texto bíblico clave</span>
                 </div>
-                <AudioPlayerButton
-                  id={`verse-${leccion.id}`}
-                  text={leccion.versiculo}
-                  compact
-                  mode="scripture"
-                />
               </div>
 
-              <p className="scripture-ornate text-2xl sm:text-3xl md:text-[2.1rem] leading-[1.42]">
+              <p className="scripture-ornate !text-red-800 text-2xl sm:text-3xl md:text-[2.1rem] leading-[1.42]">
                 «{verseBody}»
               </p>
 
               {verseRef && (
-                <footer className="mt-4 pt-3 border-t border-amber-300/60 flex items-center justify-end">
-                  <cite className="not-italic font-heading text-base sm:text-lg font-bold tracking-wide text-amber-900 drop-shadow-2xs">
+                <footer className="mt-4 pt-3 border-t border-red-300/60 flex items-center justify-end">
+                  <cite className="not-italic font-heading text-base sm:text-lg font-bold tracking-wide text-red-700 drop-shadow-2xs">
                     — {verseRef}
                   </cite>
                 </footer>
@@ -167,33 +213,28 @@ export function LessonPage() {
         >
           {/* Introduction */}
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 className="heading-sculpted text-2xl sm:text-3xl text-slate-900">
-                Introducción
-              </h2>
-              <AudioPlayerButton
-                id={`intro-${leccion.id}`}
-                title="Introducción"
-                text={leccion.introduccion}
-                compact
-              />
-            </div>
-            <p className="prose-elevated drop-cap">{leccion.introduccion}</p>
+            <h2 className="heading-sculpted text-2xl sm:text-3xl text-slate-900 mb-4">
+              Introducción
+            </h2>
+            <p className="prose-elevated drop-cap">
+              <ScriptureText text={leccion.introduccion} />
+            </p>
           </div>
 
           {/* Numbered Sections */}
           <div className="mt-10 divide-y divide-slate-200/75">
-            {leccion.secciones.map((seccion, idx) => (
-              <section
-                key={idx}
-                className={
-                  idx === 0
-                    ? 'pt-8 border-t border-slate-200/75 pb-8'
-                    : 'py-8 last:pb-0'
-                }
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                  <h2 className="heading-sculpted text-2xl sm:text-3xl text-slate-900 leading-snug">
+            {leccion.secciones.map((seccion, idx) => {
+              const expansion = getSectionExpansion(leccion.id, idx);
+              return (
+                <section
+                  key={idx}
+                  className={
+                    idx === 0
+                      ? 'pt-8 border-t border-slate-200/75 pb-8'
+                      : 'py-8 last:pb-0'
+                  }
+                >
+                  <h2 className="heading-sculpted text-2xl sm:text-3xl text-slate-900 leading-snug mb-4">
                     <span
                       className="font-mono text-sm sm:text-base font-bold mr-2 tabular-nums"
                       style={{ color: theme.softText }}
@@ -202,39 +243,56 @@ export function LessonPage() {
                     </span>
                     {seccion.titulo}
                   </h2>
-                  <AudioPlayerButton
-                    id={`sec-${leccion.id}-${idx}`}
-                    title={seccion.titulo}
-                    text={seccion.contenido}
-                    compact
-                  />
-                </div>
-                <p className="prose-elevated whitespace-pre-line">
-                  {seccion.contenido}
-                </p>
-              </section>
-            ))}
+                  <div className="space-y-4">
+                    <p className="prose-elevated whitespace-pre-line">
+                      <ScriptureText text={seccion.contenido} />
+                    </p>
+                    {expansion?.parrafos.map((parrafo, pIdx) => (
+                      <p key={pIdx} className="prose-elevated">
+                        <ScriptureText text={parrafo} />
+                      </p>
+                    ))}
+                    {expansion?.desglose && expansion.desglose.length > 0 && (
+                      <dl
+                        className="mt-5 space-y-3 rounded-2xl border border-slate-200/85 bg-slate-50/80 p-4 sm:p-5"
+                        style={{ borderLeft: `4px solid ${theme.solid}` }}
+                      >
+                        {expansion.desglose.map((item) => (
+                          <div
+                            key={item.etiqueta}
+                            className="pb-3 last:pb-0 border-b border-slate-200/65 last:border-b-0"
+                          >
+                            <dt
+                              className="font-heading text-lg font-bold leading-snug"
+                              style={{ color: theme.softText }}
+                            >
+                              <ScriptureText text={item.etiqueta} />
+                            </dt>
+                            <dd className="mt-1 text-sm sm:text-[15px] leading-relaxed text-slate-700">
+                              <ScriptureText text={item.detalle} />
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </div>
 
         {/* 3D Dark Reflection Card */}
         <section className="card-3d-dark mt-8 rounded-3xl p-6 sm:p-9 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-2.5 text-amber-300">
-              <MessageSquareHeart className="h-5 w-5 shrink-0" />
-              <h3 className="heading-sculpted-dark text-2xl sm:text-3xl text-amber-200">
-                Reflexión y aplicación personal
-              </h3>
-            </div>
-            <AudioPlayerButton
-              id={`refl-${leccion.id}`}
-              title="Reflexión personal"
-              text={leccion.reflexion}
-              compact
-              variant="dark"
-            />
+          <div className="flex items-center gap-2.5 text-amber-300 mb-4">
+            <MessageSquareHeart className="h-5 w-5 shrink-0" />
+            <h3 className="heading-sculpted-dark text-2xl sm:text-3xl text-amber-200">
+              Reflexión y aplicación personal
+            </h3>
           </div>
-          <p className="prose-elevated-dark">{leccion.reflexion}</p>
+          <p className="prose-elevated-dark">
+            <ScriptureText text={leccion.reflexion} variant="dark" />
+          </p>
         </section>
 
         {/* Personal Study Notes 3D Panel */}
@@ -261,8 +319,39 @@ export function LessonPage() {
           />
         </section>
 
+        {/* Supplemental Biblical Dictionary & Expository Commentary */}
+        <LessonBiblicalDepth
+          leccionId={leccion.id}
+          profundizacion={profundizacion}
+        />
+
         {/* Practical Examples & Lesson Resources */}
         <LessonEnrichment enriquecimiento={enriquecimiento} />
+
+        {/* Scholarly Footnote / Source Attribution */}
+        <aside
+          aria-label="Notas al pie y fuentes de esta lección"
+          className="mt-10 rounded-2xl border border-slate-200/90 bg-slate-50/90 px-5 py-4 text-xs leading-relaxed text-slate-600"
+        >
+          <p className="font-bold uppercase tracking-wider text-[10px] text-slate-500 mb-1.5">
+            Nota al pie · Fuentes y referencias de esta lección
+          </p>
+          <p>
+            <strong className="font-semibold text-slate-700">
+              Referencia expositiva principal:
+            </strong>{' '}
+            {leccion.ministro}
+            {leccion.id === '1-1' ? ' (con aporte temático de Dante Gebel)' : ''}.
+          </p>
+          {profundizacion?.referenciaObra && (
+            <p className="mt-1">
+              <strong className="font-semibold text-slate-700">
+                Obras bíblicas de consulta:
+              </strong>{' '}
+              {profundizacion.referenciaObra}
+            </p>
+          )}
+        </aside>
 
         {/* Completion Action 3D Card */}
         <div className="card-3d mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl p-6">
@@ -366,6 +455,72 @@ export function LessonPage() {
           )}
         </nav>
       </article>
+
+      {/* Floating Mini Audio Control Bar while full-lesson narration is active */}
+      {isLessonAudioActive && (
+        <div
+          role="region"
+          aria-label="Reproductor de lección completa"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-slate-700/80 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md px-4 py-3"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-white truncate">
+                  {leccion.titulo}
+                </p>
+                <p className="text-[11px] text-slate-300 tabular-nums">
+                  {isLoading
+                    ? 'Preparando audio...'
+                    : isPaused
+                      ? `En pausa · ${progress}%`
+                      : `Reproduciendo lección · ${progress}%`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!isLoading && (
+                <button
+                  type="button"
+                  onClick={() => (isPlaying ? pause() : resume())}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 transition-colors cursor-pointer"
+                  aria-label={isPlaying ? 'Pausar lección' : 'Reanudar lección'}
+                  title={isPlaying ? 'Pausar' : 'Reanudar'}
+                >
+                  {isPlaying ? (
+                    <Pause className="h-4 w-4 fill-current" />
+                  ) : (
+                    <Play className="h-4 w-4 fill-current" />
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={stop}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
+                aria-label="Detener reproducción"
+                title="Detener"
+              >
+                <Square className="h-3.5 w-3.5 fill-current" />
+              </button>
+            </div>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-700">
+            <div
+              className="h-full rounded-full bg-amber-400 transition-all duration-300"
+              style={{ width: `${isLoading ? 12 : progress}%` }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -157,7 +157,7 @@ export const ENRIQUECIMIENTO_LECCIONES: Record<string, EnriquecimientoLeccion> =
     "ejemplos": [
       {
         "titulo": "La teología de la gracia (Tito 3:4-5)",
-        "contenido": "Luis Palau definía la gracia a partir de Tito 3:4-5: 'Pero cuando se manifestó la bondad de Dios nuestro Salvador, y su amor para con los hombres, nos salvó... por el lavamiento de la regeneración y por la renovación en el Espíritu Santo'. La gracia es amor, bondad y misericordia inmerecida. No es solo el perdón inicial, sino el motor continuo de la santidad: no tratamos de ser buenos para que Dios nos acepte; somos aceptados por gracia, y desde esa aceptación crecemos en santidad con gozo."
+        "contenido": "A partir de Tito 3:4-5 leemos: 'Pero cuando se manifestó la bondad de Dios nuestro Salvador, y su amor para con los hombres, nos salvó... por el lavamiento de la regeneración y por la renovación en el Espíritu Santo'. La gracia es amor, bondad y misericordia inmerecida. No es solo el perdón inicial, sino el motor continuo de la santidad: no tratamos de ser buenos para que Dios nos acepte; somos aceptados por gracia, y desde esa aceptación crecemos en santidad con gozo."
       }
     ],
     "recursos": [
@@ -284,8 +284,8 @@ export const ENRIQUECIMIENTO_LECCIONES: Record<string, EnriquecimientoLeccion> =
   "3-1": {
     "ejemplos": [
       {
-        "titulo": "El modelo de las Cuatro Puertas (Bernardo Stamateas)",
-        "contenido": "Stamateas propone que la sanidad integral atraviesa cuatro puertas del ser: la puerta del espíritu (comunión con Dios y renuncia a ataduras), la puerta del alma (pensamientos, emociones, voluntad y memoria — perdonar, renunciar a mentiras, renovar la mente), la puerta del cuerpo (hábitos, descanso, cuidado físico) y la puerta de las relaciones (reconciliación, límites sanos, vínculos restaurados). Sanar una sola puerta sin tocar las demás deja al ser incompleto; la obra de Cristo restaura las cuatro dimensiones."
+        "titulo": "El modelo de las Cuatro Puertas de la sanidad integral",
+        "contenido": "Desde el enfoque de la sanidad interior, la restauración integral atraviesa cuatro puertas del ser: la puerta del espíritu (comunión con Dios y renuncia a ataduras), la puerta del alma (pensamientos, emociones, voluntad y memoria — perdonar, renunciar a mentiras, renovar la mente), la puerta del cuerpo (hábitos, descanso, cuidado físico) y la puerta de las relaciones (reconciliación, límites sanos, vínculos restaurados). Sanar una sola puerta sin tocar las demás deja al ser incompleto; la obra de Cristo restaura las cuatro dimensiones."
       }
     ],
     "recursos": [
@@ -628,8 +628,8 @@ export const ENRIQUECIMIENTO_LECCIONES: Record<string, EnriquecimientoLeccion> =
   "4-7": {
     "ejemplos": [
       {
-        "titulo": "El modelo de Iglesia Hospital / Sanatorio (Dante Gebel)",
-        "contenido": "Dante Gebel propone que la iglesia debe funcionar como un hospital espiritual: un lugar donde los heridos entran rotos y salen sanos. Esto exige abandonar la cultura del 'museo de santos' (donde todos aparentan perfección) y abrazar la honestidad: admitir heridas, confesar pecados, recibir oración y acompañamiento. Una iglesia-hospital tiene puertas abiertas, no juzga al recién llegado, ofrece seguimiento pastoral y celebra cada sanidad. 'Los sanos no tienen necesidad de médico, sino los enfermos' (Mateo 9:12)."
+        "titulo": "El modelo de Iglesia como Hospital / Sanatorio espiritual",
+        "contenido": "La iglesia está llamada a funcionar como un hospital espiritual: un lugar donde los heridos entran rotos y salen sanos. Esto exige abandonar la cultura del 'museo de santos' (donde todos aparentan perfección) y abrazar la honestidad: admitir heridas, confesar pecados, recibir oración y acompañamiento. Una iglesia-hospital tiene puertas abiertas, no juzga al recién llegado, ofrece seguimiento pastoral y celebra cada sanidad. 'Los sanos no tienen necesidad de médico, sino los enfermos' (Mateo 9:12)."
       }
     ],
     "recursos": [

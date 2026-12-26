@@ -1,6 +1,6 @@
-import { ArrowUpRight, FolderOpen } from 'lucide-react';
+import { ArrowUpRight, Library } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { GOOGLE_DRIVE_FOLDER_URL, RECURSOS_POR_NIVEL } from '../data/resourcesData';
+import { RECURSOS_POR_NIVEL } from '../data/resourcesData';
 import type { TipoRecurso } from '../types/course';
 import { getLevelTheme } from '../utils/levelThemes';
 import {
@@ -8,6 +8,7 @@ import {
   getResourceIcon,
   getResourceLabel,
 } from '../utils/resourceHelpers';
+import { CourseLibraryModal, type LibrarySectionFilter } from './CourseLibraryModal';
 
 interface LevelResourcesProps {
   nivelId: number;
@@ -17,6 +18,7 @@ interface LevelResourcesProps {
 export function LevelResources({ nivelId, nivelTitulo }: LevelResourcesProps) {
   const recursos = RECURSOS_POR_NIVEL[nivelId] || [];
   const [filter, setFilter] = useState<'all' | TipoRecurso>('all');
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const theme = getLevelTheme(nivelId);
 
   const availableTypes = useMemo(() => {
@@ -30,28 +32,31 @@ export function LevelResources({ nivelId, nivelTitulo }: LevelResourcesProps) {
 
   if (recursos.length === 0) return null;
 
+  const initialSection: LibrarySectionFilter =
+    nivelId >= 1 && nivelId <= 4
+      ? (String(nivelId) as LibrarySectionFilter)
+      : 'all';
+
   return (
     <section id="recursos" className="mt-14 pt-10 border-t border-slate-300/80">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
-            Materiales y recursos en Google Drive
+            Materiales y recursos del nivel
           </h2>
           <p className="mt-1.5 text-sm text-slate-600 tabular-nums">
             {recursos.length} archivos integrados para profundizar en {nivelTitulo}:
             manuales PDF, audios, videos y presentaciones.
           </p>
         </div>
-        <a
-          href={GOOGLE_DRIVE_FOLDER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-3d inline-flex items-center gap-2 rounded-xl bg-slate-900 border-b-[3px] border-slate-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 self-start sm:self-auto whitespace-nowrap shrink-0 min-h-[42px]"
+        <button
+          type="button"
+          onClick={() => setLibraryOpen(true)}
+          className="btn-3d inline-flex items-center gap-2 rounded-xl bg-slate-900 border-b-[3px] border-slate-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 self-start sm:self-auto whitespace-nowrap shrink-0 min-h-[42px] cursor-pointer"
         >
-          <FolderOpen className="h-4 w-4" />
-          <span>Abrir carpeta Drive</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
+          <Library className="h-4 w-4" />
+          <span>Ver biblioteca del curso</span>
+        </button>
       </div>
 
       {availableTypes.length > 1 && (
@@ -128,6 +133,12 @@ export function LevelResources({ nivelId, nivelTitulo }: LevelResourcesProps) {
           );
         })}
       </div>
+
+      <CourseLibraryModal
+        isOpen={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        initialFilter={initialSection}
+      />
     </section>
   );
 }

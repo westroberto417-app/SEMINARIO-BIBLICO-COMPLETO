@@ -1,7 +1,5 @@
 import type { RecursoMultimedia } from '../types/course';
 
-export const GOOGLE_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/16-m3ayjaORgXryP70Tn1qDerD9StRoae';
-
 export const RECURSOS_GENERALES: RecursoMultimedia[] = [
   {
     "tipo": "documento",

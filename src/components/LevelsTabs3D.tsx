@@ -235,7 +235,7 @@ export function LevelsTabs3D({ niveles }: LevelsTabs3DProps) {
                                   {idx + 1}. {leccion.titulo}
                                 </span>
                                 <span className="block text-[11px] text-slate-500 truncate mt-0.5">
-                                  {leccion.ministro}
+                                  {leccion.secciones.length} puntos de estudio
                                   {done ? ' · Completada' : ''}
                                 </span>
                               </div>

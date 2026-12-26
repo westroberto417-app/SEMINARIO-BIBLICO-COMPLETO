@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProgress } from '../context/ProgressContext';
 import { CURSO_DATA } from '../data/courseData';
+import { getSectionExpansion } from '../data/expansions';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -52,11 +53,25 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           leccion.ministro.toLowerCase().includes(q) ||
           leccion.versiculo.toLowerCase().includes(q) ||
           leccion.introduccion.toLowerCase().includes(q) ||
-          leccion.secciones.some(
-            (s) =>
+          leccion.secciones.some((s, idx) => {
+            if (
               s.titulo.toLowerCase().includes(q) ||
               s.contenido.toLowerCase().includes(q)
-          );
+            ) {
+              return true;
+            }
+            const exp = getSectionExpansion(leccion.id, idx);
+            if (!exp) return false;
+            return (
+              exp.parrafos.some((p) => p.toLowerCase().includes(q)) ||
+              (exp.desglose?.some(
+                (d) =>
+                  d.etiqueta.toLowerCase().includes(q) ||
+                  d.detalle.toLowerCase().includes(q)
+              ) ??
+                false)
+            );
+          });
         if (match) {
           hits.push({
             nivelId: nivel.id,
@@ -95,7 +110,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por tema, versículo, ministro o palabra clave..."
+            placeholder="Buscar por tema, versículo o palabra clave..."
             className="w-full bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           <button
@@ -115,8 +130,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 Explora las 33 lecciones del seminario
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Prueba con términos como sanidad, salvación, Matrix, perdón, Biblia o
-                Alducín.
+                Prueba con términos como sanidad, salvación, gracia, perdón, Biblia o
+                liderazgo.
               </p>
             </div>
           ) : results.length === 0 ? (
@@ -147,7 +162,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                         <span>Nivel {hit.nivelId}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{hit.ministro}</span>
+                        <span className="truncate">{hit.nivelTitulo}</span>
                         {done && (
                           <>
                             <span aria-hidden="true">·</span>
